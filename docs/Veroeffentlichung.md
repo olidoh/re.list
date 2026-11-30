@@ -9,8 +9,8 @@ Intune verteilt es von dort auf die Geräte. Ablauf wie bei PicTresor und modpla
 | Was | Wert |
 |---|---|
 | Paketname | `de.olidoh.relist` |
-| Signaturschlüssel | `relist-release.jks` (Sicherung in `HiDrive\Sync\Schluessel\relist`), Alias `relist`, CN=relist, __GUELTIG__ (eigener Schlüssel) |
-| Zertifikat SHA-256 | `__CERT_COLON__` |
+| Signaturschlüssel | `relist-release.jks` (Sicherung in `HiDrive\Sync\Schluessel\relist`), Alias `relist`, CN=relist, gültig 30.11.2026 bis 17.04.2054 (eigener Schlüssel) |
+| Zertifikat SHA-256 | `14:0A:AF:EE:23:18:ED:96:F5:98:84:0A:2C:27:68:EE:7C:D3:FA:37:3D:07:D9:83:21:F5:1E:CD:D0:66:E6:87` |
 | Play App Signing | **nicht einschalten** – sonst passen Play-Version und Direkt-APK nicht mehr zusammen |
 | Microsoft-App-Registrierung | `re.list`, Client-ID `07d1c39d-a679-4ddb-8058-9c631e7137dd`, Redirect-URI `de.olidoh.relist://auth` (hängt nicht von der Signatur ab) |
 

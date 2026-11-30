@@ -31,7 +31,7 @@ env:
   PACKAGE_NAME: de.olidoh.relist
   # SHA-256 des re.list-Release-Zertifikats (relist-release.jks, CN=relist). NIE aendern.
   # Eigener Schluessel, nicht der von PicTresor oder easyTDD. Weicht ein APK davon ab, bricht der Workflow ab.
-  EXPECTED_CERT_SHA256: __CERT__
+  EXPECTED_CERT_SHA256: 140aafee2318ed96f598840a2c2768ee7cd3fa373d07d98321f51ecdd066e687
 
 jobs:
   release:
