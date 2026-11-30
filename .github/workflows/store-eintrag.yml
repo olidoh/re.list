@@ -1,0 +1,40 @@
+# re.list: Store-Eintrag (Texte de-DE + en-US, Symbol, Feature-Grafik, Screenshots) zu Google Play hochladen.
+# Quelle: play/. Ausloesen: Actions > "Store-Eintrag" > Run workflow (auch per API).
+name: Store-Eintrag (Managed Google Play)
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Zu Google Play hochladen (aus = nur Texte pruefen)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-intern
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: de.olidoh.relist
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Texte und Bilder pruefen
+        run: python3 tools/play_listing.py --package "$PACKAGE_NAME" --dry-run
+
+      - name: Zu Google Play hochladen
+        if: inputs.upload
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ] || { echo "::error::GitHub-Secret PLAY_SERVICE_ACCOUNT_JSON fehlt"; exit 1; }
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/play_listing.py --package "$PACKAGE_NAME"
