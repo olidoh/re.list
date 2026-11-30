@@ -38,7 +38,7 @@ Der Workflow prüft Signatur und Paketname und bricht ab, wenn der versionCode n
 
 ## Store-Eintrag und Datensicherheit
 
-Texte: `play/store-text.md` · Symbol 512×512: `play/icon-512.png` · Feature-Grafik 1024×500: `play/feature-graphic.png`
+Texte: `play/store-text.md` (Deutsch, Hauptsprache) und `play/store-text-en.md` (Englisch) · Symbol 512×512: `play/icon-512.png` · Feature-Grafik 1024×500: `play/feature-graphic.png`
 · Screenshots (1080×2160, Statusleiste und Navigationsleiste abgeschnitten, damit das Seitenverhältnis 2:1 nicht überschritten wird):
 `play/screenshots/relist_1-startseite.png` bis `relist_5-notizzettel-menue.png`.
 
@@ -49,3 +49,7 @@ Texte: `play/store-text.md` · Symbol 512×512: `play/icon-512.png` · Feature-G
   Importieren* hochladen. Kurzfassung: kein eigenes Konto, keine Werbung, kein Tracking; optionale Microsoft-Anmeldung
   (Nutzer-ID für Funktionen/Kontoverwaltung) und Listen/Notizen als „Andere von Nutzern erstellte Inhalte“, nur erhoben,
   nicht geteilt, freiwillig, verschlüsselt übertragen, löschbar.
+
+**Hochladen zu Google Play:** Workflow *Store-Eintrag (Managed Google Play)* (`store-eintrag.yml`) überträgt Texte
+(de-DE als Hauptsprache, en-US), Symbol, Feature-Grafik und Screenshots in einem Schritt:
+`gh api -X POST repos/olidoh/re.list/actions/workflows/store-eintrag.yml/dispatches -f ref=main -f 'inputs[upload]=true'`
