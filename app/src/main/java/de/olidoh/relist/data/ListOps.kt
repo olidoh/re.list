@@ -2,16 +2,23 @@ package de.olidoh.relist.data
 
 /*
  * Änderungen an einer Liste als reine Funktionen. Sie verändern nichts, sondern liefern eine neue Liste,
- * die anschließend im ListStore gespeichert wird.
+ * die anschließend im ListStore gespeichert wird. Jede Änderung setzt die Zeitstempel, die das Zusammenführen
+ * mit OneDrive braucht (siehe Merge.kt).
  */
 
 private fun RList.mapSection(sectionId: String, change: (Section) -> Section): RList =
-    copy(sections = sections.map { if (it.id == sectionId) change(it).copy(updatedAt = now()) else it })
+    copy(sections = sections.map { if (it.id == sectionId) change(it) else it })
 
 private fun Section.mapEntry(entryId: String, change: (Entry) -> Entry): Section =
     copy(entries = entries.map { if (it.id == entryId) change(it).copy(updatedAt = now()) else it })
 
-fun RList.rename(name: String): RList = copy(name = name.trim().ifEmpty { this.name })
+/** ID der Standard-Rubrik; fest je Liste, damit zwei Geräte dieselbe anlegen. */
+fun defaultSectionId(listId: String) = "$listId-default"
+
+fun RList.rename(name: String): RList {
+    val n = name.trim()
+    return if (n.isEmpty() || n == this.name) this else copy(name = n, metaUpdatedAt = now())
+}
 
 /**
  * Fügt eine Rubrik am Ende hinzu. Ist die Liste noch leer und hat nur die unbenannte Standard-Rubrik, bekommt diese
@@ -22,14 +29,24 @@ fun RList.addSection(name: String): RList {
     if (n.isEmpty()) return this
     val only = sections.singleOrNull()
     return if (only != null && only.name.isBlank() && only.entries.isEmpty()) renameSection(only.id, n)
-    else copy(sections = sections + Section(name = n))
+    else copy(sections = sections + Section(name = n), orderUpdatedAt = now())
 }
 
-fun RList.renameSection(sectionId: String, name: String): RList = mapSection(sectionId) { it.copy(name = name.trim()) }
+fun RList.renameSection(sectionId: String, name: String): RList =
+    mapSection(sectionId) { it.copy(name = name.trim(), updatedAt = now()) }
 
 /** Entfernt eine Rubrik samt Einträgen. Eine Einkaufsliste behält immer mindestens eine (leere) Rubrik. */
-fun RList.removeSection(sectionId: String): RList =
-    copy(sections = sections.filterNot { it.id == sectionId }.ifEmpty { listOf(Section()) })
+fun RList.removeSection(sectionId: String): RList {
+    val section = sections.firstOrNull { it.id == sectionId } ?: return this
+    val t = now()
+    val rest = sections.filterNot { it.id == sectionId }
+    return copy(
+        sections = rest.ifEmpty { listOf(Section(id = newId())) },
+        deletedSections = deletedSections + (sectionId to t),
+        deletedEntries = deletedEntries + section.entries.associate { it.id to t },
+        orderUpdatedAt = t,
+    )
+}
 
 /** Verschiebt eine Rubrik um [delta] Plätze (−1 = nach oben, +1 = nach unten). */
 fun RList.moveSection(sectionId: String, delta: Int): RList {
@@ -39,7 +56,7 @@ fun RList.moveSection(sectionId: String, delta: Int): RList {
     if (to == from) return this
     val list = sections.toMutableList()
     list.add(to, list.removeAt(from))
-    return copy(sections = list)
+    return copy(sections = list, orderUpdatedAt = now())
 }
 
 /**
@@ -50,12 +67,13 @@ fun RList.moveSection(sectionId: String, delta: Int): RList {
 fun RList.addEntry(sectionId: String, text: String): RList {
     val t = text.trim()
     if (t.isEmpty()) return this
-    return mapSection(sectionId) { s ->
-        val same = s.entries.firstOrNull { it.text.equals(t, ignoreCase = true) }
-        when {
-            same == null -> s.copy(entries = s.entries + Entry(text = t))
-            !same.checked -> s
-            else -> s.copy(entries = s.entries.filterNot { it.id == same.id } +
+    val s = sections.firstOrNull { it.id == sectionId } ?: return this
+    val same = s.entries.firstOrNull { it.text.equals(t, ignoreCase = true) }
+    return when {
+        same == null -> mapSection(sectionId) { it.copy(entries = it.entries + Entry(text = t)) }
+        !same.checked -> this
+        else -> mapSection(sectionId) {
+            it.copy(entries = it.entries.filterNot { e -> e.id == same.id } +
                 same.copy(text = t, checked = false, checkedAt = 0, updatedAt = now()))
         }
     }
@@ -74,25 +92,35 @@ fun RList.editEntry(sectionId: String, entryId: String, text: String): RList {
 
 fun RList.removeEntry(sectionId: String, entryId: String): RList =
     mapSection(sectionId) { s -> s.copy(entries = s.entries.filterNot { it.id == entryId }) }
+        .copy(deletedEntries = deletedEntries + (entryId to now()))
 
-/** Verschiebt einen Eintrag in eine andere Rubrik (dort ans Ende). */
+/** Verschiebt einen Eintrag in eine andere Rubrik (dort ans Ende). Die ID bleibt, daher keine Löschmarkierung. */
 fun RList.moveEntry(fromSectionId: String, entryId: String, toSectionId: String): RList {
     if (fromSectionId == toSectionId) return this
     val entry = sections.firstOrNull { it.id == fromSectionId }?.entries?.firstOrNull { it.id == entryId } ?: return this
     if (sections.none { it.id == toSectionId }) return this
-    return removeEntry(fromSectionId, entryId)
+    return mapSection(fromSectionId) { s -> s.copy(entries = s.entries.filterNot { it.id == entryId }) }
         .mapSection(toSectionId) { it.copy(entries = it.entries + entry.copy(updatedAt = now())) }
 }
 
 /** Entfernt die erledigten Einträge einer Rubrik oder, ohne [sectionId], der ganzen Liste. */
-fun RList.clearDone(sectionId: String? = null): RList = copy(
-    sections = sections.map { s ->
-        if ((sectionId == null || s.id == sectionId) && s.entries.any { it.checked }) {
-            s.copy(entries = s.entries.filterNot { it.checked }, updatedAt = now())
-        } else s
-    },
-)
+fun RList.clearDone(sectionId: String? = null): RList {
+    val t = now()
+    val removed = sections
+        .filter { sectionId == null || it.id == sectionId }
+        .flatMap { s -> s.entries.filter { it.checked } }
+    if (removed.isEmpty()) return this
+    val ids = removed.map { it.id }.toSet()
+    return copy(
+        sections = sections.map { s -> s.copy(entries = s.entries.filterNot { it.id in ids }) },
+        deletedEntries = deletedEntries + ids.associateWith { t },
+    )
+}
 
-fun RList.setNote(text: String): RList = copy(note = text)
+fun RList.setNote(text: String): RList = if (text == note) this else copy(note = text, noteUpdatedAt = now())
 
-fun RList.setColor(color: Int): RList = copy(color = color)
+fun RList.setColor(color: Int): RList = if (color == this.color) this else copy(color = color, metaUpdatedAt = now())
+
+/** Löschmarkierung für die ganze Liste. */
+fun RList.markDeleted(): RList =
+    copy(deleted = true, sections = emptyList(), note = "", metaUpdatedAt = now(), deletedEntries = emptyMap(), deletedSections = emptyMap())

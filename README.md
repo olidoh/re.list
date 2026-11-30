@@ -11,11 +11,38 @@ Android-App für mehrere frei benennbare Listen: Einkaufslisten mit Rubriken und
   wieder geöffnet statt doppelt angelegt. „Erledigte entfernen“ räumt eine Rubrik oder die ganze Liste auf.
 - **Notizzettel** wie ein Post-it: einfach drauflos schreiben, wird sofort gespeichert, sechs Farben.
 - Alles wird lokal gespeichert und funktioniert offline (eine JSON-Datei je Liste).
+- **OneDrive-Synchronisierung** mit privatem oder geschäftlichem Microsoft-Konto. Die Listen liegen im Ordner
+  `OneDrive › re.list` (eine Datei `<id>.json` je Liste). Abgeglichen wird beim Öffnen der App, wenige Sekunden nach
+  jeder Änderung und auf Knopfdruck.
+- **Listen teilen**: Menü „Teilen“ erstellt einen OneDrive-Bearbeitungslink und öffnet das Android-Teilen-Menü
+  (z. B. Messenger). Die andere Person teilt die Nachricht an re.list oder fügt den Link auf der Startseite über
+  „Geteilte Liste hinzufügen“ ein. Geteilte Listen haben ein Personen-Symbol; „Nicht mehr folgen“ entfernt sie nur
+  vom eigenen Gerät.
+- **Zusammenführen je Eintrag**: Ändern mehrere Personen gleichzeitig, gewinnt je Eintrag die neueste Fassung;
+  gelöschte Einträge kommen nicht zurück. Beim Hochladen schützt `If-Match` vor dem Überschreiben fremder Änderungen.
+
+## Einmalige Einrichtung: Microsoft-App-Registrierung
+
+Wie bei PicTresor und modplayer braucht die App eine eigene (kostenlose) App-ID von Microsoft.
+
+1. Im [Microsoft Entra Admin Center](https://entra.microsoft.com) **App-Registrierungen › Neue Registrierung** öffnen.
+2. Name: `re.list`.
+3. Unterstützte Kontotypen: **„Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“**.
+4. Umleitungs-URI: Plattform **„Öffentlicher Client/nativ (mobil und Desktop)“**, Wert `de.olidoh.relist://auth`.
+5. **Registrieren** und die **Anwendungs-ID (Client-ID)** kopieren.
+6. Unter **API-Berechtigungen › Berechtigung hinzufügen › Microsoft Graph › Delegierte Berechtigungen**:
+   `Files.ReadWrite.All`, `offline_access`, `User.Read`. (Keine Administrator-Zustimmung nötig.)
+7. Erledigt: Die Registrierung `re.list` existiert im Mandanten oliver-dohrenbusch.de, Client-ID
+   `07d1c39d-a679-4ddb-8058-9c631e7137dd`, fest eingebaut in `app/build.gradle.kts`
+   (überschreibbar mit der GitHub-Variable `MS_CLIENT_ID`).
+
+`Files.ReadWrite.All` ist nötig, weil geteilte Listen im OneDrive der anderen Person liegen. re.list liest und
+schreibt nur den eigenen Ordner `re.list` und Dateien, die jemand ausdrücklich geteilt hat.
 
 ## Geplant
 
-1. ~~Grundgerüst und Listen~~ (diese Version)
-2. OneDrive-Synchronisierung (privates und geschäftliches Konto) und Teilen von Listen über freigegebene OneDrive-Ordner
+1. ~~Grundgerüst und Listen~~
+2. ~~OneDrive-Synchronisierung und Teilen~~
 3. Widgets: je Liste optional ein Widget, direkt abhaken, Tippen öffnet die Liste
 4. Verteilung über Intune / Managed Google Play wie bei PicTresor und modplayer
 
@@ -32,7 +59,7 @@ Pull Requests werden ohne diese Secrets mit dem Debug-Schlüssel gebaut und gete
 
 ## Technik
 
-Kotlin, Jetpack Compose (Material 3), kotlinx.serialization. Paketname `de.olidoh.relist`.
+Kotlin, Jetpack Compose (Material 3), kotlinx.serialization, AppAuth (OAuth 2.0 mit PKCE), OkHttp, Microsoft Graph. Paketname `de.olidoh.relist`.
 Lokal bauen: `./gradlew assembleDebug` (Android SDK nötig), Tests: `./gradlew testDebugUnitTest`.
 
 Lizenz: Apache 2.0

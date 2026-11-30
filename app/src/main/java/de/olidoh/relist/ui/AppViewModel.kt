@@ -1,6 +1,7 @@
 package de.olidoh.relist.ui
 
 import android.app.Application
+import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,25 +10,50 @@ import androidx.lifecycle.viewModelScope
 import de.olidoh.relist.container
 import de.olidoh.relist.data.ListType
 import de.olidoh.relist.data.RList
+import de.olidoh.relist.sync.ShareLinks
+import de.olidoh.relist.sync.SyncMetaData
+import de.olidoh.relist.sync.SyncState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 sealed interface Screen {
     data object Home : Screen
     data class Open(val listId: String) : Screen
+    data object Settings : Screen
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = app.container.store
+    private val sync = app.container.sync
 
     /** Sichtbare Listen in der Reihenfolge der Startseite. */
     val lists: StateFlow<List<RList>> = store.all
         .map { visible(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, visible(store.all.value))
 
+    val signedIn: StateFlow<Boolean> = sync.signedIn
+    val syncState: StateFlow<SyncState> = sync.state
+    val syncMeta: StateFlow<SyncMetaData> = sync.meta.data
+
     var screen by mutableStateOf<Screen>(Screen.Home)
+
+    /** Kurze Meldung unten am Bildschirm. */
+    var message by mutableStateOf<String?>(null)
+
+    /** Eine Aktion mit OneDrive läuft (Teilen, geteilte Liste hinzufügen). */
+    var busy by mutableStateOf(false)
+        private set
+
+    init {
+        sync.onMessage = { message = it }
+    }
+
+    override fun onCleared() {
+        sync.onMessage = null
+    }
 
     private fun visible(all: List<RList>) = all.filter { !it.deleted }.sortedBy { it.position }
 
@@ -50,5 +76,69 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(listId: String) {
         store.delete(listId)
         screen = Screen.Home
+    }
+
+    // ---------------- OneDrive ----------------
+
+    fun hasClientId(): Boolean = sync.auth.hasClientId()
+
+    fun signInIntent(): Intent = sync.signInIntent()
+
+    fun onSignInResult(data: Intent?) {
+        viewModelScope.launch {
+            sync.onSignInResult(data).exceptionOrNull()?.let { message = "Anmeldung fehlgeschlagen: ${it.message}" }
+        }
+    }
+
+    fun signOut() {
+        sync.signOut()
+        message = "Von OneDrive abgemeldet. Die Listen bleiben auf diesem Gerät."
+    }
+
+    fun syncNow() = sync.requestSync(manual = true)
+
+    /** Beim Öffnen der App still im Hintergrund abgleichen. */
+    fun syncOnStart() = sync.requestSync()
+
+    fun isShared(listId: String): Boolean = syncMeta.value.links[listId]?.own == false
+
+    /** Erstellt einen Freigabelink und übergibt den Text zum Weitergeben. */
+    fun share(list: RList, onReady: (String) -> Unit) = runBusy {
+        val url = sync.shareLink(list.id)
+        onReady(ShareLinks.message(list.name, url))
+    }
+
+    /** Folgt einer geteilten Liste; [text] darf eine ganze Nachricht mit Link sein. */
+    fun addShared(text: String) {
+        val url = ShareLinks.find(text) ?: text.trim().takeIf { it.startsWith("https://") }
+        if (url == null) {
+            message = "In dem Text wurde kein OneDrive-Link gefunden."
+            return
+        }
+        runBusy {
+            val id = sync.addShared(url)
+            message = "Geteilte Liste hinzugefügt."
+            open(id)
+        }
+    }
+
+    fun unfollow(listId: String) {
+        sync.unfollow(listId)
+        screen = Screen.Home
+        message = "Du folgst der Liste nicht mehr. Bei den anderen bleibt sie erhalten."
+    }
+
+    private fun runBusy(block: suspend () -> Unit) {
+        if (busy) return
+        viewModelScope.launch {
+            busy = true
+            try {
+                block()
+            } catch (e: Exception) {
+                message = e.message ?: e.javaClass.simpleName
+            } finally {
+                busy = false
+            }
+        }
     }
 }

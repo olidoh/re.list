@@ -31,7 +31,7 @@ import de.olidoh.relist.data.*
 private data class EditTarget(val sectionId: String, val entry: Entry)
 
 @Composable
-fun ShoppingScreen(vm: AppViewModel, list: RList) {
+fun ShoppingScreen(vm: AppViewModel, list: RList, shared: Boolean, onShareText: (String) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -61,14 +61,19 @@ fun ShoppingScreen(vm: AppViewModel, list: RList) {
                                 enabled = list.doneCount > 0,
                                 onClick = { menu = false; change { it.clearDone() } },
                             )
+                            DropdownMenuItem(text = { Text("Teilen") }, onClick = { menu = false; vm.share(list, onShareText) })
                             DropdownMenuItem(text = { Text("Liste umbenennen") }, onClick = { menu = false; renaming = true })
-                            DropdownMenuItem(text = { Text("Liste löschen") }, onClick = { menu = false; deleting = true })
+                            DropdownMenuItem(
+                                text = { Text(if (shared) "Nicht mehr folgen" else "Liste löschen") },
+                                onClick = { menu = false; deleting = true },
+                            )
                         }
                     }
                 },
             )
         },
     ) { padding ->
+        if (vm.busy) LinearProgressIndicator(Modifier.padding(padding).fillMaxWidth())
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().imePadding(),
             contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
@@ -128,14 +133,7 @@ fun ShoppingScreen(vm: AppViewModel, list: RList) {
         }
     }
     if (deleting) {
-        ConfirmDialog(
-            title = "Liste löschen?",
-            text = "„${list.name}“ wird mit allen Einträgen gelöscht.",
-            onDismiss = { deleting = false },
-        ) {
-            deleting = false
-            vm.delete(list.id)
-        }
+        DeleteOrUnfollowDialog(vm, list, shared) { deleting = false }
     }
     if (addingSection) {
         TextInputDialog(
