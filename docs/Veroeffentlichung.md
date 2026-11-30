@@ -39,7 +39,8 @@ Der Workflow prüft Signatur und Paketname und bricht ab, wenn der versionCode n
 ## Store-Eintrag und Datensicherheit
 
 Texte: `play/store-text.md` · Symbol 512×512: `play/icon-512.png` · Feature-Grafik 1024×500: `play/feature-graphic.png`
-· Screenshots: auf dem Handy aufnehmen (mind. 2, z. B. Startseite, Einkaufsliste, Notizzettel, Widget).
+· Screenshots (1080×2160, Statusleiste und Navigationsleiste abgeschnitten, damit das Seitenverhältnis 2:1 nicht überschritten wird):
+`play/screenshots/relist_1-startseite.png` bis `relist_5-notizzettel-menue.png`.
 
 - **Datenschutzerklärung:** `docs/datenschutz.md`. Veröffentlichen über GitHub Pages (*Settings › Pages › Deploy from a
   branch › `main` / `docs`*), dann ist sie unter <https://olidoh.github.io/re.list/datenschutz/> erreichbar.
