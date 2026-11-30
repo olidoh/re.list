@@ -32,8 +32,9 @@ Wie bei PicTresor und modplayer braucht die App eine eigene (kostenlose) App-ID 
 5. **Registrieren** und die **Anwendungs-ID (Client-ID)** kopieren.
 6. Unter **API-Berechtigungen › Berechtigung hinzufügen › Microsoft Graph › Delegierte Berechtigungen**:
    `Files.ReadWrite.All`, `offline_access`, `User.Read`. (Keine Administrator-Zustimmung nötig.)
-7. Im GitHub-Repo unter *Settings › Secrets and variables › Actions › Variables* die Variable `MS_CLIENT_ID`
-   mit der Client-ID anlegen. Ohne sie baut die App ohne OneDrive.
+7. Erledigt: Die Registrierung `re.list` existiert im Mandanten oliver-dohrenbusch.de, Client-ID
+   `07d1c39d-a679-4ddb-8058-9c631e7137dd`, fest eingebaut in `app/build.gradle.kts`
+   (überschreibbar mit der GitHub-Variable `MS_CLIENT_ID`).
 
 `Files.ReadWrite.All` ist nötig, weil geteilte Listen im OneDrive der anderen Person liegen. re.list liest und
 schreibt nur den eigenen Ordner `re.list` und Dateien, die jemand ausdrücklich geteilt hat.

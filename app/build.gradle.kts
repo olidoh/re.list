@@ -25,9 +25,9 @@ android {
         versionCode = prop("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "0.1.${prop("VERSION_CODE") ?: "0"}"
         manifestPlaceholders["appAuthRedirectScheme"] = "de.olidoh.relist"
-        // App-ID (Client-ID) der Microsoft-App-Registrierung "re.list". Nicht geheim.
-        // Wird über die GitHub-Variable MS_CLIENT_ID gesetzt; leer = ohne OneDrive.
-        val clientId = prop("MS_CLIENT_ID")?.takeIf { it.isNotBlank() } ?: ""
+        // App-ID (Client-ID) der Microsoft-App-Registrierung "re.list" (Mandant oliver-dohrenbusch.de). Nicht geheim.
+        // Überschreibbar mit der GitHub-Variable MS_CLIENT_ID.
+        val clientId = prop("MS_CLIENT_ID")?.takeIf { it.isNotBlank() } ?: "07d1c39d-a679-4ddb-8058-9c631e7137dd"
         buildConfigField("String", "MS_CLIENT_ID", "\"$clientId\"")
     }
 
