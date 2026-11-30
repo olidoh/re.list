@@ -49,18 +49,20 @@ schreibt nur den eigenen Ordner `re.list` und Dateien, die jemand ausdrücklich 
 1. ~~Grundgerüst und Listen~~
 2. ~~OneDrive-Synchronisierung und Teilen~~
 3. ~~Widgets~~
-4. Verteilung über Intune / Managed Google Play wie bei PicTresor und modplayer
+4. ~~Verteilung über Intune / Managed Google Play~~ – siehe [docs/Veroeffentlichung.md](docs/Veroeffentlichung.md)
 
 ## APK bekommen
 
 Jeder Push auf `main` baut über GitHub Actions eine signierte APK und veröffentlicht sie unter **Releases**
-(`build-N`). Dafür werden diese Repository-Secrets gebraucht (Einrichtung in Schritt 4):
+(`build-N`). Dafür werden diese Repository-Secrets gebraucht:
 
 - `KEYSTORE_BASE64`: der Keystore `relist-release.jks` als Base64
 - `KEYSTORE_PASSWORD` und `KEY_PASSWORD`: das Passwort (bei PKCS12 beide gleich)
 - `KEY_ALIAS`: `relist`
 
-Pull Requests werden ohne diese Secrets mit dem Debug-Schlüssel gebaut und getestet.
+Pull Requests werden ohne Release-Schlüssel gebaut und getestet.
+
+Verteilung über Managed Google Play / Intune: siehe [docs/Veroeffentlichung.md](docs/Veroeffentlichung.md).
 
 ## Technik
 
