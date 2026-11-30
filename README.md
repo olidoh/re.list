@@ -1,0 +1,38 @@
+# re.list
+
+Android-App für mehrere frei benennbare Listen: Einkaufslisten mit Rubriken und Notizzettel im Post-it-Stil.
+
+## Funktionen (Version 0.1)
+
+- **Einkaufslisten mit Rubriken**, z. B. „Einkaufen bei A“ und „Einkaufen bei B“. Rubriken lassen sich umbenennen,
+  verschieben und löschen.
+- **Abhaken**: Ein abgehakter Eintrag wird durchgestrichen und wandert ans Ende seiner Rubrik (zuletzt abgehakt ganz
+  unten). Nochmal antippen holt ihn an seinen alten Platz zurück. Wird ein erledigter Eintrag neu eingetippt, wird er
+  wieder geöffnet statt doppelt angelegt. „Erledigte entfernen“ räumt eine Rubrik oder die ganze Liste auf.
+- **Notizzettel** wie ein Post-it: einfach drauflos schreiben, wird sofort gespeichert, sechs Farben.
+- Alles wird lokal gespeichert und funktioniert offline (eine JSON-Datei je Liste).
+
+## Geplant
+
+1. ~~Grundgerüst und Listen~~ (diese Version)
+2. OneDrive-Synchronisierung (privates und geschäftliches Konto) und Teilen von Listen über freigegebene OneDrive-Ordner
+3. Widgets: je Liste optional ein Widget, direkt abhaken, Tippen öffnet die Liste
+4. Verteilung über Intune / Managed Google Play wie bei PicTresor und modplayer
+
+## APK bekommen
+
+Jeder Push auf `main` baut über GitHub Actions eine signierte APK und veröffentlicht sie unter **Releases**
+(`build-N`). Dafür werden diese Repository-Secrets gebraucht (Einrichtung in Schritt 4):
+
+- `KEYSTORE_BASE64`: der Keystore `relist-release.jks` als Base64
+- `KEYSTORE_PASSWORD` und `KEY_PASSWORD`: das Passwort (bei PKCS12 beide gleich)
+- `KEY_ALIAS`: `relist`
+
+Pull Requests werden ohne diese Secrets mit dem Debug-Schlüssel gebaut und getestet.
+
+## Technik
+
+Kotlin, Jetpack Compose (Material 3), kotlinx.serialization. Paketname `de.olidoh.relist`.
+Lokal bauen: `./gradlew assembleDebug` (Android SDK nötig), Tests: `./gradlew testDebugUnitTest`.
+
+Lizenz: Apache 2.0
