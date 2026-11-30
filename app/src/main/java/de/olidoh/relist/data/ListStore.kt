@@ -26,11 +26,47 @@ class ListStore(context: Context) {
 
     fun get(id: String): RList? = _all.value.firstOrNull { it.id == id && !it.deleted }
 
-    /** Legt eine Liste an oder ersetzt sie. */
+    /** Wird nach jeder lokalen Änderung aufgerufen (startet die Synchronisierung). */
+    var onLocalChange: (() -> Unit)? = null
+
+    /** Legt eine Liste an oder ersetzt sie (lokale Änderung). */
     fun put(list: RList) {
-        val stamped = list.copy(updatedAt = now())
-        _all.update { cur -> cur.filterNot { it.id == stamped.id } + stamped }
-        scope.launch { write(stamped) }
+        // Immer später als der bisherige Stand, auch wenn ein anderes Gerät eine vorgehende Uhr hat
+        val before = raw(list.id)?.updatedAt ?: 0
+        save(list.copy(updatedAt = maxOf(now(), before + 1, list.updatedAt + 1)))
+        onLocalChange?.invoke()
+    }
+
+    /** Übernimmt den Stand aus der Synchronisierung, ohne ihn als neue lokale Änderung zu zählen. */
+    fun putSynced(list: RList) = save(list)
+
+    /**
+     * Übernimmt das Ergebnis eines Abgleichs. Hat sich die Liste währenddessen auf dem Gerät geändert ([base] ist
+     * nicht mehr der aktuelle Stand), werden beide Fassungen zusammengeführt, damit keine Eingabe verloren geht.
+     */
+    fun applySynced(merged: RList, base: RList?) {
+        var result = merged
+        _all.update { cur ->
+            val current = cur.firstOrNull { it.id == merged.id }
+            result = if (current == null || current == base) merged else Merge.lists(current, merged)
+            cur.filterNot { it.id == merged.id } + result
+        }
+        val toWrite = result
+        scope.launch { write(toWrite) }
+    }
+
+    /** Liste auch dann, wenn sie als gelöscht markiert ist. */
+    fun raw(id: String): RList? = _all.value.firstOrNull { it.id == id }
+
+    /** Entfernt eine Liste ganz vom Gerät, ohne Löschmarkierung (z. B. geteilte Liste nicht mehr folgen). */
+    fun forget(id: String) {
+        _all.update { cur -> cur.filterNot { it.id == id } }
+        scope.launch { File(dir, "$id.json").delete() }
+    }
+
+    private fun save(list: RList) {
+        _all.update { cur -> cur.filterNot { it.id == list.id } + list }
+        scope.launch { write(list) }
     }
 
     /** Ändert eine vorhandene Liste. Ohne Wirkung, wenn es sie nicht (mehr) gibt oder nichts geändert wurde. */
@@ -41,7 +77,7 @@ class ListStore(context: Context) {
     }
 
     /** Markiert eine Liste als gelöscht und leert ihren Inhalt. */
-    fun delete(id: String) = update(id) { it.copy(deleted = true, sections = emptyList(), note = "") }
+    fun delete(id: String) = update(id) { it.markDeleted() }
 
     private fun load(): List<RList> =
         dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty().mapNotNull { f ->

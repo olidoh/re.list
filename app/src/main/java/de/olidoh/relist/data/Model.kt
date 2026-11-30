@@ -32,6 +32,7 @@ data class Section(
     val name: String = "",
     /** Gespeicherte Reihenfolge. Angezeigt werden erst die offenen, dann die erledigten Einträge. */
     val entries: List<Entry> = emptyList(),
+    /** Letzte Änderung des Namens. Einträge tragen ihre eigene Zeit. */
     val updatedAt: Long = now(),
 ) {
     /** Offene Einträge in ihrer Reihenfolge. */
@@ -55,9 +56,20 @@ data class RList(
     /** Reihenfolge auf der Startseite. */
     val position: Long = now(),
     val createdAt: Long = now(),
+    /** Letzte lokale Änderung irgendeiner Art (für die Synchronisierung). */
     val updatedAt: Long = now(),
-    /** Gelöscht; bleibt als Markierung erhalten, damit die Löschung später synchronisiert werden kann. */
+    /** Gelöscht; bleibt als Markierung erhalten, damit die Löschung synchronisiert wird. */
     val deleted: Boolean = false,
+    /** Letzte Änderung von Name, Farbe, Platz oder Löschung. */
+    val metaUpdatedAt: Long = createdAt,
+    /** Letzte Änderung des Notiztextes. */
+    val noteUpdatedAt: Long = createdAt,
+    /** Letzte Änderung der Reihenfolge der Rubriken. */
+    val orderUpdatedAt: Long = createdAt,
+    /** Gelöschte Rubriken (ID → Zeitpunkt), damit sie beim Zusammenführen nicht zurückkommen. */
+    val deletedSections: Map<String, Long> = emptyMap(),
+    /** Gelöschte Einträge (ID → Zeitpunkt). */
+    val deletedEntries: Map<String, Long> = emptyMap(),
 ) {
     val openCount: Int get() = sections.sumOf { s -> s.entries.count { !it.checked } }
     val doneCount: Int get() = sections.sumOf { s -> s.entries.count { it.checked } }

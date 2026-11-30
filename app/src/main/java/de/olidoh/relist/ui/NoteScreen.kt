@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -26,8 +27,13 @@ import de.olidoh.relist.data.setNote
 
 /** Notizzettel wie ein Post-it: einfach drauflos schreiben, wird sofort gespeichert. */
 @Composable
-fun NoteScreen(vm: AppViewModel, list: RList) {
+fun NoteScreen(vm: AppViewModel, list: RList, shared: Boolean, onShareText: (String) -> Unit) {
     var text by remember(list.id) { mutableStateOf(list.note) }
+    var focused by remember { mutableStateOf(false) }
+    // Änderungen aus der Synchronisierung übernehmen, aber nie mitten ins Tippen hinein
+    LaunchedEffect(list.note, focused) {
+        if (!focused && list.note != text) text = list.note
+    }
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -48,8 +54,12 @@ fun NoteScreen(vm: AppViewModel, list: RList) {
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Menü") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("Teilen") }, onClick = { menu = false; vm.share(list, onShareText) })
                             DropdownMenuItem(text = { Text("Zettel umbenennen") }, onClick = { menu = false; renaming = true })
-                            DropdownMenuItem(text = { Text("Zettel löschen") }, onClick = { menu = false; deleting = true })
+                            DropdownMenuItem(
+                                text = { Text(if (shared) "Nicht mehr folgen" else "Zettel löschen") },
+                                onClick = { menu = false; deleting = true },
+                            )
                         }
                     }
                 },
@@ -92,7 +102,7 @@ fun NoteScreen(vm: AppViewModel, list: RList) {
                     unfocusedTextColor = PostItText,
                     cursorColor = PostItText,
                 ),
-                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp).onFocusChanged { focused = it.isFocused },
             )
         }
     }
@@ -104,13 +114,6 @@ fun NoteScreen(vm: AppViewModel, list: RList) {
         }
     }
     if (deleting) {
-        ConfirmDialog(
-            title = "Zettel löschen?",
-            text = "„${list.name}“ wird gelöscht.",
-            onDismiss = { deleting = false },
-        ) {
-            deleting = false
-            vm.delete(list.id)
-        }
+        DeleteOrUnfollowDialog(vm, list, shared) { deleting = false }
     }
 }

@@ -24,6 +24,11 @@ android {
         targetSdk = 35
         versionCode = prop("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "0.1.${prop("VERSION_CODE") ?: "0"}"
+        manifestPlaceholders["appAuthRedirectScheme"] = "de.olidoh.relist"
+        // App-ID (Client-ID) der Microsoft-App-Registrierung "re.list". Nicht geheim.
+        // Wird über die GitHub-Variable MS_CLIENT_ID gesetzt; leer = ohne OneDrive.
+        val clientId = prop("MS_CLIENT_ID")?.takeIf { it.isNotBlank() } ?: ""
+        buildConfigField("String", "MS_CLIENT_ID", "\"$clientId\"")
     }
 
     val releaseStore = prop("SIGNING_STORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
@@ -71,6 +76,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    // Nur für das Theme der AppAuth-Empfangs-Activity
+    implementation("androidx.appcompat:appcompat:1.7.0")
+
+    implementation("net.openid:appauth:0.11.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

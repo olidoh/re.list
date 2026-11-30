@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import de.olidoh.relist.data.ListType
@@ -36,6 +37,8 @@ fun TextInputDialog(
     initial: String = "",
     label: String = "Name",
     confirmLabel: String = "Speichern",
+    singleLine: Boolean = true,
+    keyboardType: KeyboardType = KeyboardType.Text,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
@@ -51,8 +54,12 @@ fun TextInputDialog(
                 value = value,
                 onValueChange = { value = it },
                 label = { Text(label) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                singleLine = singleLine,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = if (keyboardType == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                    keyboardType = keyboardType,
+                    imeAction = ImeAction.Done,
+                ),
                 keyboardActions = KeyboardActions(onDone = { if (ok) onConfirm(value.text.trim()) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
@@ -122,4 +129,29 @@ fun NewListDialog(onDismiss: () -> Unit, onCreate: (String, ListType) -> Unit) {
         confirmButton = { TextButton(onClick = { onCreate(name, type) }, enabled = ok) { Text("Anlegen") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
+}
+
+/** Löschen einer eigenen Liste oder Nicht-mehr-Folgen bei einer geteilten. */
+@Composable
+fun DeleteOrUnfollowDialog(vm: AppViewModel, list: de.olidoh.relist.data.RList, shared: Boolean, onDone: () -> Unit) {
+    if (shared) {
+        ConfirmDialog(
+            title = "Nicht mehr folgen?",
+            text = "„${list.name}“ verschwindet von diesem Gerät. Bei den anderen bleibt die Liste erhalten.",
+            confirmLabel = "Nicht mehr folgen",
+            onDismiss = onDone,
+        ) {
+            onDone()
+            vm.unfollow(list.id)
+        }
+    } else {
+        ConfirmDialog(
+            title = "Löschen?",
+            text = "„${list.name}“ wird gelöscht – auch auf deinen anderen Geräten und bei allen, mit denen du sie geteilt hast.",
+            onDismiss = onDone,
+        ) {
+            onDone()
+            vm.delete(list.id)
+        }
+    }
 }
