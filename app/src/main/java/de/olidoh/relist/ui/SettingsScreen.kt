@@ -48,7 +48,7 @@ fun SettingsScreen(vm: AppViewModel, onSignIn: () -> Unit) {
                 Text(
                     "Mit OneDrive verbinden, um die Listen auf allen Geräten zu haben und mit anderen zu teilen. " +
                         "Privates und geschäftliches Microsoft-Konto funktionieren beide. Die Listen liegen dann " +
-                        "im Ordner „OneDrive › re.list“.",
+                        "im Ordner „OneDrive › Apps › re.list“.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Button(onClick = onSignIn) { Text("Mit OneDrive verbinden") }

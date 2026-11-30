@@ -13,8 +13,8 @@ class SharedListException(message: String) : IOException(message)
 data class SyncResult(val uploaded: Int, val downloaded: Int, val lost: Int)
 
 /**
- * Zwei-Wege-Abgleich mit OneDrive. Jede Liste ist eine Datei `<id>.json`: eigene Listen im Ordner
- * `OneDrive › re.list`, geteilte Listen dort, wo die andere Person sie abgelegt hat. Bei Änderungen auf beiden
+ * Zwei-Wege-Abgleich mit OneDrive. Jede Liste ist eine Datei `<id>.json`: eigene Listen im App-Ordner
+ * `OneDrive › Apps › re.list`, geteilte Listen dort, wo die andere Person sie abgelegt hat. Bei Änderungen auf beiden
  * Seiten werden die Fassungen je Eintrag zusammengeführt (siehe [Merge]); beim Hochladen schützt `If-Match`
  * davor, eine gleichzeitige Änderung zu überschreiben.
  */
@@ -31,8 +31,9 @@ class SyncEngine(
         uploaded = 0
         downloaded = 0
         var lost = 0
-        val folder = graph.ensureFolder()
+        val folder = graph.appFolder()
         val driveId = folder.driveId
+        migrateLegacyFolder(driveId, folder.id)
         val remoteById = graph.children(driveId, folder.id)
             .filter { it.name.endsWith(".json") }
             .associateBy { it.name.removeSuffix(".json") }
@@ -79,6 +80,42 @@ class SyncEngine(
 
         meta.update { it.copy(links = links, lastSync = System.currentTimeMillis()) }
         SyncResult(uploaded, downloaded, lost)
+    }
+
+    /**
+     * Holt Listen aus dem früheren Ordner `OneDrive › re.list` in den App-Ordner. Verschieben behält die Datei-ID,
+     * deshalb funktionieren Freigaben für andere und die gespeicherten Verbindungen weiter. Liegt eine Liste schon
+     * in beiden Ordnern (etwa weil ein Gerät mit alter Version sie neu angelegt hat), werden beide Fassungen
+     * zusammengeführt. Der alte Ordner wird gelöscht, sobald er leer ist.
+     */
+    private suspend fun migrateLegacyFolder(driveId: String, folderId: String) {
+        val legacy = graph.legacyFolder() ?: return
+        if (legacy.id == folderId) return
+        val legacyDrive = legacy.driveId.ifEmpty { driveId }
+        val existing = graph.children(driveId, folderId).associateBy { it.name }
+        for (file in graph.children(legacyDrive, legacy.id).filter { it.name.endsWith(".json") }) {
+            val target = existing[file.name]
+            if (target == null) {
+                try {
+                    graph.move(legacyDrive, file.id, folderId)
+                    continue
+                } catch (e: GraphException) {
+                    // 409: gerade von einem anderen Gerät dorthin verschoben; unten zusammenführen
+                    if (e.code != 409) throw e
+                }
+            }
+            val current = target ?: graph.children(driveId, folderId).firstOrNull { it.name == file.name } ?: continue
+            val old = graph.download(legacyDrive, file.id)?.let { decode(it) }
+            val new = graph.download(driveId, current.id)?.let { decode(it) }
+            if (old != null && new != null && old.id == new.id) {
+                val merged = Merge.lists(new, old)
+                if (merged != new) graph.upload(driveId, current.id, encode(merged), current.eTag)
+            } else if (old != null && new == null) {
+                graph.upload(driveId, current.id, encode(old), current.eTag)
+            }
+            graph.delete(legacyDrive, file.id)
+        }
+        if (graph.isEmpty(legacyDrive, legacy.id)) graph.delete(legacyDrive, legacy.id)
     }
 
     /** Gleicht eine Liste mit ihrer Datei ab und liefert die neue Verbindung (null: Datei unbrauchbar). */
