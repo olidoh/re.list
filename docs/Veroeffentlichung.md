@@ -43,7 +43,7 @@ Texte: `play/store-text.md` · Symbol 512×512: `play/icon-512.png` · Feature-G
 
 - **Datenschutzerklärung:** `docs/datenschutz.md`. Veröffentlichen über GitHub Pages (*Settings › Pages › Deploy from a
   branch › `main` / `docs`*), dann ist sie unter <https://olidoh.github.io/re.list/datenschutz/> erreichbar.
-  Vorher die Kontaktzeile ausfüllen.
+  Aufbau wie bei modplayer.
 - **Datensicherheit:** `play/datensicherheit_relist.csv` in der Play Console unter *App-Inhalte › Datensicherheit ›
   Importieren* hochladen. Kurzfassung: kein eigenes Konto, keine Werbung, kein Tracking; optionale Microsoft-Anmeldung
   (Nutzer-ID für Funktionen/Kontoverwaltung) und Listen/Notizen als „Andere von Nutzern erstellte Inhalte“, nur erhoben,
