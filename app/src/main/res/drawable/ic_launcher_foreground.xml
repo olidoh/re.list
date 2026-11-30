@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zettel mit Häkchen auf weinrotem Grund, innerhalb der sicheren Zone (66 dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,31 H70 A3,3 0 0 1 73,34 V74 A3,3 0 0 1 70,77 H38 A3,3 0 0 1 35,74 V34 A3,3 0 0 1 38,31 Z" />
+    <path
+        android:strokeColor="#FF960019"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40,42 L43,45 L49,39 M40,54 L43,57 L49,51" />
+    <path
+        android:strokeColor="#FFB0A09E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M54,42 H67 M54,54 H67 M54,66 H67" />
+    <path
+        android:strokeColor="#FF960019"
+        android:strokeWidth="2.5"
+        android:pathData="M41,63 H48 V70 H41 Z" />
+</vector>
