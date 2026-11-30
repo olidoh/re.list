@@ -17,7 +17,7 @@ data class Link(
     val eTag: String? = null,
     /** `updatedAt` der Liste beim letzten Abgleich; spätere lokale Änderungen müssen hochgeladen werden. */
     val syncedAt: Long = 0,
-    /** true: liegt im eigenen Ordner „re.list“; false: von einer anderen Person geteilt. */
+    /** true: liegt im eigenen App-Ordner „Apps › re.list“; false: von einer anderen Person geteilt. */
     val own: Boolean = true,
     /** Die geteilte Datei ist nicht mehr erreichbar (gelöscht oder Freigabe entzogen). */
     val lost: Boolean = false,

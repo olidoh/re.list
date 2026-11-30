@@ -19,5 +19,5 @@ re.list sammelt alle Listen an einem Ort – ohne Werbung, ohne Tracking, ohne e
 • Funktioniert auch offline, abgeglichen wird automatisch, sobald wieder Netz da ist
 • Material-You-Design mit hellem und dunklem Modus
 
-Die Listen liegen in deinem eigenen OneDrive im Ordner „re.list“. Die Anmeldung bei Microsoft ist nur für die
+Die Listen liegen in deinem eigenen OneDrive im Ordner „Apps › re.list“. Die Anmeldung bei Microsoft ist nur für die
 Synchronisierung und das Teilen nötig.
