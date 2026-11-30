@@ -1,0 +1,37 @@
+# re.list über Managed Google Play / Intune verteilen
+
+Jeder Push auf `main` baut ein signiertes APK und legt es als GitHub-Release `build-N` ab (Workflow `build.yml`,
+versionCode = N). Der Workflow `release-intern.yml` lädt ein solches APK zu Managed Google Play hoch;
+Intune verteilt es von dort auf die Geräte. Ablauf wie bei PicTresor und modplayer.
+
+## Feste Werte – niemals ändern
+
+| Was | Wert |
+|---|---|
+| Paketname | `de.olidoh.relist` |
+| Signaturschlüssel | `relist-release.jks` (Sicherung in `HiDrive\Sync\Schluessel\relist`), Alias `relist`, CN=relist, __GUELTIG__ (eigener Schlüssel) |
+| Zertifikat SHA-256 | `__CERT_COLON__` |
+| Play App Signing | **nicht einschalten** – sonst passen Play-Version und Direkt-APK nicht mehr zusammen |
+| Microsoft-App-Registrierung | `re.list`, Client-ID `07d1c39d-a679-4ddb-8058-9c631e7137dd`, Redirect-URI `de.olidoh.relist://auth` (hängt nicht von der Signatur ab) |
+
+## Einmalige Einrichtung
+
+1. **GitHub-Secrets** im Repo re.list (*Settings › Secrets and variables › Actions*):
+   - `KEYSTORE_BASE64` = Inhalt von `relist-release.jks.base64.txt`
+   - `KEYSTORE_PASSWORD` und `KEY_PASSWORD` = Passwort aus `keystore.properties`
+   - `KEY_ALIAS` = `relist`
+   - `PLAY_SERVICE_ACCOUNT_JSON` = JSON-Datei des Play-Dienstkontos (dasselbe wie bei PicTresor/modplayer)
+2. **Ersten Build abwarten** (Actions › *APK bauen* auf `main`), APK unter Releases prüfen.
+3. **Erste Version von Hand in Intune anlegen:** Intune Admin Center › *Apps › Android › Hinzufügen* ›
+   **Managed Google Play-App** › *Private Apps* (Schloss) › **+** › Titel `re.list`, APK aus dem neuesten
+   GitHub-Release hochladen › *Erstellen*. Nach einigen Minuten bis zu einer Stunde: App auswählen › **Genehmigen**,
+   in Intune **Synchronisieren** und unter *Zuweisungen* Gruppen zuweisen (Erforderlich oder Verfügbar).
+4. **Dienstkonto berechtigen:** In der Play Console (Entwicklerkonto der privaten Intune-Apps) unter
+   *Nutzer und Berechtigungen* dem Dienstkonto Release-Rechte für re.list geben.
+
+## Neue Version verteilen
+
+- **Claude / API:** `gh api -X POST repos/olidoh/re.list/actions/workflows/release-intern.yml/dispatches -f ref=main -f 'inputs[upload]=true' -f 'inputs[track]=production'`
+- **Von Hand:** GitHub › Actions › *Release intern (Managed Google Play)* › **Run workflow**.
+
+Der Workflow prüft Signatur und Paketname und bricht ab, wenn der versionCode nicht höher ist als bei Google Play.
