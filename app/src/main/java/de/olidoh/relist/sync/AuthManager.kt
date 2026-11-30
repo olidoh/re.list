@@ -116,7 +116,7 @@ class AuthManager(context: Context) {
 
     companion object {
         const val REDIRECT_URI = "de.olidoh.relist://auth"
-        // Files.ReadWrite.All: eigener Ordner "re.list" und von anderen geteilte Listen (keine Administrator-Zustimmung nötig)
+        // Files.ReadWrite.All: eigener App-Ordner "Apps/re.list" und von anderen geteilte Listen (keine Administrator-Zustimmung nötig)
         const val SCOPES = "Files.ReadWrite.All offline_access User.Read"
         private const val KEY_STATE = "state"
     }

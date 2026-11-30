@@ -25,7 +25,7 @@ bei Microsoft an (privates oder geschäftliches Konto). Die Anmeldung findet auf
 (login.microsoftonline.com); Ihr Passwort bekommt die App nie zu sehen. Die App erhält von Microsoft ein Zugriffstoken
 mit diesen Rechten:
 
-- **Files.ReadWrite.All** – Dateien lesen und schreiben. Die App nutzt das nur für den Ordner **re.list** in Ihrem
+- **Files.ReadWrite.All** – Dateien lesen und schreiben. Die App nutzt das nur für den Ordner **Apps › re.list** in Ihrem
   OneDrive (eine Datei je Liste) und für einzelne Listen, die eine andere Person ausdrücklich mit Ihnen geteilt hat.
   Andere Dateien liest oder ändert die App nicht. Das weitergehende Recht ist nötig, weil geteilte Listen im OneDrive
   der anderen Person liegen,
@@ -57,9 +57,9 @@ Im privaten Speicherbereich der App, auf den andere Apps nicht zugreifen können
 Diese Daten werden nicht in die Android-Sicherung übernommen. Beim Abmelden werden die Anmeldedaten gelöscht, beim
 Deinstallieren alles auf dem Gerät.
 
-Bei eingeschalteter Synchronisierung liegen Ihre Listen zusätzlich im Ordner **re.list** auf Ihrem eigenen OneDrive.
+Bei eingeschalteter Synchronisierung liegen Ihre Listen zusätzlich im Ordner **Apps › re.list** auf Ihrem eigenen OneDrive.
 Eine in der App gelöschte Liste bleibt dort als geleerte Löschmarkierung stehen, damit auch Ihre anderen Geräte die
-Löschung übernehmen. Vollständig entfernen Sie die Daten, indem Sie den Ordner re.list in Ihrem OneDrive löschen.
+Löschung übernehmen. Vollständig entfernen Sie die Daten, indem Sie den Ordner Apps › re.list in Ihrem OneDrive löschen.
 
 ## Widgets
 
@@ -104,7 +104,7 @@ Sie haben nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16
 Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Da ich selbst keine personenbezogenen
 Daten aus der App erhalte, betreffen solche Anfragen in der Regel die Daten auf Ihrem Gerät und in Ihrem OneDrive, die Sie
 jederzeit selbst löschen können (in Android unter Einstellungen › Apps › re.list › Speicher › Daten löschen oder durch
-Deinstallieren; in OneDrive durch Löschen des Ordners re.list).
+Deinstallieren; in OneDrive durch Löschen des Ordners Apps › re.list).
 
 Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für mich zuständigen
 Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.

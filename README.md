@@ -11,8 +11,9 @@ Android-App für mehrere frei benennbare Listen: Einkaufslisten mit Rubriken und
   wieder geöffnet statt doppelt angelegt. „Erledigte entfernen“ räumt eine Rubrik oder die ganze Liste auf.
 - **Notizzettel** wie ein Post-it: einfach drauflos schreiben, wird sofort gespeichert, sechs Farben.
 - Alles wird lokal gespeichert und funktioniert offline (eine JSON-Datei je Liste).
-- **OneDrive-Synchronisierung** mit privatem oder geschäftlichem Microsoft-Konto. Die Listen liegen im Ordner
-  `OneDrive › re.list` (eine Datei `<id>.json` je Liste). Abgeglichen wird beim Öffnen der App, wenige Sekunden nach
+- **OneDrive-Synchronisierung** mit privatem oder geschäftlichem Microsoft-Konto. Die Listen liegen im App-Ordner
+  `OneDrive › Apps › re.list` (eine Datei `<id>.json` je Liste), wie bei modplayer und PicTresor. Listen aus dem
+  früheren Ordner `OneDrive › re.list` verschiebt die App beim ersten Abgleich dorthin. Abgeglichen wird beim Öffnen der App, wenige Sekunden nach
   jeder Änderung und auf Knopfdruck.
 - **Listen teilen**: Menü „Teilen“ erstellt einen OneDrive-Bearbeitungslink und öffnet das Android-Teilen-Menü
   (z. B. Messenger). Die andere Person teilt die Nachricht an re.list oder fügt den Link auf der Startseite über
@@ -42,7 +43,7 @@ Wie bei PicTresor und modplayer braucht die App eine eigene (kostenlose) App-ID 
    (überschreibbar mit der GitHub-Variable `MS_CLIENT_ID`).
 
 `Files.ReadWrite.All` ist nötig, weil geteilte Listen im OneDrive der anderen Person liegen. re.list liest und
-schreibt nur den eigenen Ordner `re.list` und Dateien, die jemand ausdrücklich geteilt hat.
+schreibt nur den eigenen App-Ordner `Apps › re.list` und Dateien, die jemand ausdrücklich geteilt hat.
 
 ## Geplant
 

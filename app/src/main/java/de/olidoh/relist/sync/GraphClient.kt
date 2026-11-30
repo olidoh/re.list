@@ -41,28 +41,60 @@ private data class ItemPage(
 private data class Me(val displayName: String? = null, val userPrincipalName: String? = null, val mail: String? = null)
 
 @Serializable
+private data class DriveInfo(val id: String)
+
+@Serializable
 private data class LinkInfo(val webUrl: String? = null)
 
 @Serializable
 private data class Permission(val link: LinkInfo? = null)
 
-/** Zugriff auf OneDrive über Microsoft Graph: eigener Ordner „re.list“ und geteilte Dateien anderer. */
+/** Zugriff auf OneDrive über Microsoft Graph: eigener App-Ordner `Apps › re.list` und geteilte Dateien anderer. */
 class GraphClient(private val http: OkHttpClient, private val auth: AuthManager) {
     private val json = Json { ignoreUnknownKeys = true }
     private val jsonType = "application/json".toMediaType()
 
-    /** Der Ordner „re.list“ im eigenen OneDrive; wird bei Bedarf angelegt. */
-    suspend fun ensureFolder(): DriveItem {
-        getOrNull("$GRAPH/me/drive/root:/$FOLDER")?.let { return json.decodeFromString(DriveItem.serializer(), it) }
-        val body = """{"name":"$FOLDER","folder":{},"@microsoft.graph.conflictBehavior":"fail"}"""
-        return try {
-            val created = send("POST", "$GRAPH/me/drive/root/children", body.toRequestBody(jsonType))
-            json.decodeFromString(DriveItem.serializer(), created)
+    /**
+     * Der App-Ordner im eigenen OneDrive (`Apps › re.list`, benannt nach der App-Registrierung), wie bei modplayer
+     * und PicTresor. OneDrive legt ihn beim ersten Zugriff selbst an.
+     */
+    suspend fun appFolder(): DriveItem {
+        val folder = json.decodeFromString(DriveItem.serializer(), send("GET", "$GRAPH/me/drive/special/approot", null))
+        if (folder.driveId.isNotEmpty()) return folder
+        // Manche Konten liefern keine parentReference mit: Laufwerks-ID dann einzeln abfragen
+        val drive = json.decodeFromString(DriveInfo.serializer(), send("GET", "$GRAPH/me/drive?\$select=id", null))
+        return folder.copy(parentReference = ParentRef(driveId = drive.id, id = folder.parentReference?.id))
+    }
+
+    /** Der frühere Ordner `OneDrive › re.list` oder null, wenn es ihn nicht (mehr) gibt. */
+    suspend fun legacyFolder(): DriveItem? =
+        getOrNull("$GRAPH/me/drive/root:/$LEGACY_FOLDER")?.let { json.decodeFromString(DriveItem.serializer(), it) }
+
+    /**
+     * Verschiebt eine Datei innerhalb desselben OneDrive in einen anderen Ordner. Die Datei behält ihre ID und ihre
+     * Freigaben, geteilte Links funktionieren also weiter. Gibt es dort schon eine Datei mit dem Namen: Code 409.
+     */
+    suspend fun move(driveId: String, itemId: String, folderId: String): DriveItem {
+        val body = """{"parentReference":{"id":"$folderId"},"@microsoft.graph.conflictBehavior":"fail"}"""
+        return json.decodeFromString(
+            DriveItem.serializer(),
+            send("PATCH", "$GRAPH/drives/$driveId/items/$itemId", body.toRequestBody(jsonType)),
+        )
+    }
+
+    /** Löscht eine Datei oder einen Ordner (landet im OneDrive-Papierkorb). */
+    suspend fun delete(driveId: String, itemId: String) {
+        try {
+            send("DELETE", "$GRAPH/drives/$driveId/items/$itemId", null)
         } catch (e: GraphException) {
-            // Gleichzeitig von einem anderen Gerät angelegt
-            if (e.code != 409) throw e
-            json.decodeFromString(DriveItem.serializer(), getOrNull("$GRAPH/me/drive/root:/$FOLDER") ?: throw e)
+            if (e.code != 404) throw e
         }
+    }
+
+    /** true, wenn der Ordner weder Dateien noch Unterordner enthält. */
+    suspend fun isEmpty(driveId: String, folderId: String): Boolean {
+        val body = getOrNull("$GRAPH/drives/$driveId/items/$folderId/children?\$select=id&\$top=1") ?: return true
+        return json.decodeFromString(ItemPage.serializer(), body).value.isEmpty()
     }
 
     /** Dateien in einem Ordner. */
@@ -204,6 +236,7 @@ class GraphClient(private val http: OkHttpClient, private val auth: AuthManager)
 
     companion object {
         private const val GRAPH = "https://graph.microsoft.com/v1.0"
-        const val FOLDER = "re.list"
+        /** Früher lagen die Listen direkt in `OneDrive › re.list`; sie werden beim Abgleich in den App-Ordner verschoben. */
+        const val LEGACY_FOLDER = "re.list"
     }
 }
