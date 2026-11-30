@@ -55,6 +55,7 @@ fun NoteScreen(vm: AppViewModel, list: RList, shared: Boolean, onShareText: (Str
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Menü") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Teilen") }, onClick = { menu = false; vm.share(list, onShareText) })
+                            DropdownMenuItem(text = { Text("Widget auf Startbildschirm") }, onClick = { menu = false; vm.addWidget(list.id) })
                             DropdownMenuItem(text = { Text("Zettel umbenennen") }, onClick = { menu = false; renaming = true })
                             DropdownMenuItem(
                                 text = { Text(if (shared) "Nicht mehr folgen" else "Zettel löschen") },

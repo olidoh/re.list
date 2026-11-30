@@ -87,6 +87,19 @@ class SyncManager(
         }
     }
 
+    /** Abgleich ohne Verzögerung, z. B. aus dem Hintergrund. Liefert false bei einem Fehler. */
+    suspend fun syncNow(): Boolean {
+        if (!auth.signedIn.value) return true
+        return try {
+            engine.run()
+            _state.value = SyncState.Done(System.currentTimeMillis())
+            true
+        } catch (e: Exception) {
+            _state.value = SyncState.Failed("Synchronisierung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            false
+        }
+    }
+
     fun signInIntent(): Intent = auth.buildSignInIntent()
 
     suspend fun onSignInResult(data: Intent?): Result<Unit> {
