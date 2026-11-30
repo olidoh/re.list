@@ -20,6 +20,11 @@ Android-App für mehrere frei benennbare Listen: Einkaufslisten mit Rubriken und
   vom eigenen Gerät.
 - **Zusammenführen je Eintrag**: Ändern mehrere Personen gleichzeitig, gewinnt je Eintrag die neueste Fassung;
   gelöschte Einträge kommen nicht zurück. Beim Hochladen schützt `If-Match` vor dem Überschreiben fremder Änderungen.
+- **Widgets**: jede Liste kann ein eigenes Widget bekommen – in der Liste über das Menü „Widget auf Startbildschirm“
+  oder wie gewohnt über das Widget-Menü des Startbildschirms (dann die Liste auswählen). Einkaufslisten zeigen die
+  offenen Einträge je Rubrik und lassen sich direkt im Widget abhaken; Notizzettel zeigen ihren Text in ihrer Farbe.
+  Tippen auf den Titel öffnet genau diese Liste. Widgets aktualisieren sich nach jeder Änderung und werden alle
+  30 Minuten im Hintergrund mit OneDrive abgeglichen. Die angezeigte Liste lässt sich über „Widget anpassen“ ändern.
 
 ## Einmalige Einrichtung: Microsoft-App-Registrierung
 
@@ -43,7 +48,7 @@ schreibt nur den eigenen Ordner `re.list` und Dateien, die jemand ausdrücklich 
 
 1. ~~Grundgerüst und Listen~~
 2. ~~OneDrive-Synchronisierung und Teilen~~
-3. Widgets: je Liste optional ein Widget, direkt abhaken, Tippen öffnet die Liste
+3. ~~Widgets~~
 4. Verteilung über Intune / Managed Google Play wie bei PicTresor und modplayer
 
 ## APK bekommen
@@ -59,7 +64,7 @@ Pull Requests werden ohne diese Secrets mit dem Debug-Schlüssel gebaut und gete
 
 ## Technik
 
-Kotlin, Jetpack Compose (Material 3), kotlinx.serialization, AppAuth (OAuth 2.0 mit PKCE), OkHttp, Microsoft Graph. Paketname `de.olidoh.relist`.
+Kotlin, Jetpack Compose (Material 3), kotlinx.serialization, AppAuth (OAuth 2.0 mit PKCE), OkHttp, Microsoft Graph, Jetpack Glance (Widgets), WorkManager. Paketname `de.olidoh.relist`.
 Lokal bauen: `./gradlew assembleDebug` (Android SDK nötig), Tests: `./gradlew testDebugUnitTest`.
 
 Lizenz: Apache 2.0

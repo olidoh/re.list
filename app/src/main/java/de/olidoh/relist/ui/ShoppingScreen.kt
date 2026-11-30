@@ -62,6 +62,7 @@ fun ShoppingScreen(vm: AppViewModel, list: RList, shared: Boolean, onShareText: 
                                 onClick = { menu = false; change { it.clearDone() } },
                             )
                             DropdownMenuItem(text = { Text("Teilen") }, onClick = { menu = false; vm.share(list, onShareText) })
+                            DropdownMenuItem(text = { Text("Widget auf Startbildschirm") }, onClick = { menu = false; vm.addWidget(list.id) })
                             DropdownMenuItem(text = { Text("Liste umbenennen") }, onClick = { menu = false; renaming = true })
                             DropdownMenuItem(
                                 text = { Text(if (shared) "Nicht mehr folgen" else "Liste löschen") },

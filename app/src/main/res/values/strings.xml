@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">re.list</string>
+    <string name="widget_name">re.list-Liste</string>
+    <string name="widget_description">Zeigt eine Einkaufsliste zum Abhaken oder einen Notizzettel</string>
 </resources>

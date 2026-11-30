@@ -122,6 +122,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Legt ein Widget für diese Liste auf den Startbildschirm. */
+    fun addWidget(listId: String) {
+        val ok = de.olidoh.relist.widget.WidgetPin.request(getApplication(), listId)
+        if (!ok) {
+            message = "Dein Startbildschirm unterstützt das nicht. Lange auf den Startbildschirm tippen › Widgets › re.list."
+        }
+    }
+
     fun unfollow(listId: String) {
         sync.unfollow(listId)
         screen = Screen.Home
