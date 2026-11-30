@@ -13,7 +13,10 @@ class MergeTest {
         val list = RList(id = "L", name = "Einkauf", type = ListType.SHOPPING, createdAt = 1, updatedAt = 1)
             .addSection("Bei A").addSection("Bei B")
         val (a, b) = list.sections.map { it.id }
-        return list.addEntry(a, "Milch").addEntry(a, "Brot").addEntry(b, "Nägel")
+        val result = list.addEntry(a, "Milch").addEntry(a, "Brot").addEntry(b, "Nägel")
+        // Änderungen in den Tests sollen sicher nach dem Ausgangsstand liegen (Zeitstempel in Millisekunden)
+        later()
+        return result
     }
 
     private fun RList.section(name: String) = sections.first { it.name == name }
