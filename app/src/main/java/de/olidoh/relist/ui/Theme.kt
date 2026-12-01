@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
 /** Markenfarbe wie in PassMo, modplayer und PicTresor, in Hell und Dunkel gleich. */
@@ -103,7 +105,7 @@ fun RelistTopBar(
 
 /**
  * Farben der Notizzettel. Gespeichert (und über OneDrive geteilt) wird nur die Position in dieser Liste,
- * deshalb neue Farben immer nur hinten anhängen und nie umsortieren. Alle Farben sind hell genug,
+ * deshalb neue Farben immer nur hinten anhängen und nie umsortieren. Alle Vorgabefarben sind hell genug,
  * dass die dunkle Schrift [PostItText] auch im dunklen Design gut lesbar bleibt.
  */
 val PostItColors = listOf(
@@ -138,4 +140,55 @@ val PostItPickerOrder = listOf(17, 16, 15, 0, 6, 4, 12, 13, 14, 3, 5, 11, 2, 10,
 
 val PostItText = Color(0xFF2B2416)
 
-fun postItColor(index: Int): Color = PostItColors[index.mod(PostItColors.size)]
+/** Helle Schrift für selbst gewählte dunkle Zettelfarben. */
+val PostItTextLight = Color(0xFFFFFBF2)
+
+/**
+ * Gespeicherter Farbwert eines Zettels: 0 bis [PostItColors].size - 1 ist eine Vorgabefarbe,
+ * ein Wert mit vollem Alphakanal (0xFFRRGGBB, als Int negativ) ist eine frei gewählte Farbe.
+ * So bleibt das Feld ein einfacher Int und alte Zettel behalten ihre Farbe.
+ */
+fun isCustomPostItColor(value: Int): Boolean = (value ushr 24) == 0xFF
+
+/** Speicherwert für eine frei gewählte Farbe (immer deckend). */
+fun customPostItColorValue(color: Color): Int = color.toArgb() or (0xFF shl 24)
+
+fun postItColor(value: Int): Color =
+    if (isCustomPostItColor(value)) Color(value) else PostItColors[value.mod(PostItColors.size)]
+
+/** Kontrast nach WCAG zwischen zwei Farben (1 bis 21). */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance() + 0.05f
+    val lb = b.luminance() + 0.05f
+    return if (la > lb) la / lb else lb / la
+}
+
+/** Schriftfarbe für einen Zettel: dunkel, solange das gut lesbar ist, sonst hell. */
+fun postItInk(paper: Color): Color =
+    if (contrastRatio(paper, PostItText) >= contrastRatio(paper, PostItTextLight)) PostItText else PostItTextLight
+
+/** HEX-Code „#RRGGBB“ einer Farbe. */
+fun Color.toHex(): String = "#%06X".format(toArgb() and 0xFFFFFF)
+
+/** Liest „#RRGGBB“, „RRGGBB“, „#RGB“ oder „RGB“ (Groß/Klein egal). Null bei ungültiger Eingabe. */
+fun parseHexColor(input: String): Color? {
+    var hex = input.trim().removePrefix("#")
+    if (hex.length == 3) hex = hex.map { "$it$it" }.joinToString("")
+    if (hex.length != 6 || hex.any { it !in "0123456789abcdefABCDEF" }) return null
+    return Color(0xFF000000L or hex.toLong(16))
+}
+
+/** Farbton (0 bis 360), Sättigung und Helligkeit (0 bis 1) einer Farbe. */
+fun Color.toHsv(): FloatArray {
+    val max = maxOf(red, green, blue)
+    val min = minOf(red, green, blue)
+    val d = max - min
+    val h = when {
+        d == 0f -> 0f
+        max == red -> 60f * (((green - blue) / d).mod(6f))
+        max == green -> 60f * (((blue - red) / d) + 2f)
+        else -> 60f * (((red - green) / d) + 4f)
+    }
+    val s = if (max == 0f) 0f else d / max
+    return floatArrayOf(h, s, max)
+}

@@ -41,7 +41,7 @@ import de.olidoh.relist.container
 import de.olidoh.relist.data.ListType
 import de.olidoh.relist.data.RList
 import de.olidoh.relist.ui.BrandRed
-import de.olidoh.relist.ui.PostItText
+import de.olidoh.relist.ui.postItInk
 import de.olidoh.relist.ui.postItColor
 
 /**
@@ -166,7 +166,7 @@ class ListWidget : GlanceAppWidget() {
             GlanceModifier.fillMaxSize().background(ColorProvider(day = paper, night = paper)).cornerRadius(16.dp)
                 .padding(12.dp).clickable(actionStartActivity(openListIntent(context, list.id))),
         ) {
-            val ink = ColorProvider(day = PostItText, night = PostItText)
+            val ink = postItInk(paper).let { ColorProvider(day = it, night = it) }
             Text(list.name, style = TextStyle(color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp), maxLines = 1)
             Text(
                 list.note.ifBlank { "Leer" },
