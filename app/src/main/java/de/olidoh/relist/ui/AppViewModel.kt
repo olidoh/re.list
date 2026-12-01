@@ -1,10 +1,7 @@
 package de.olidoh.relist.ui
 
 import android.app.Application
-import android.app.PendingIntent
 import android.content.Intent
-import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.common.api.CommonStatusCodes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -102,23 +99,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         message = "Von $label getrennt. Die Listen bleiben auf diesem Gerät."
     }
 
-    // ---------------- Google Drive, Nextcloud, Synology ----------------
-
-    /** Startet die Google-Anmeldung; muss Google nachfragen, zeigt [resolve] den Dialog von Google an. */
-    fun connectGoogle(resolve: (PendingIntent) -> Unit) = runBusy {
-        val result = sync.startGoogle()
-        val pending = result.pendingIntent
-        if (result.hasResolution() && pending != null) {
-            resolve(pending)
-        } else {
-            message = "Mit Google Drive verbunden."
-        }
-    }
-
-    fun onGoogleResult(data: Intent?) = runBusy {
-        sync.finishGoogle(sync.googleResultFromIntent(data))
-        message = "Mit Google Drive verbunden."
-    }
+    // ---------------- Nextcloud, Synology ----------------
 
     fun connectWebDav(target: Provider, server: String, user: String, password: String, onDone: () -> Unit) = runBusy {
         sync.connectWebDav(target, server, user, password)
@@ -169,11 +150,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Verständliche Meldung für typische Verbindungsfehler. */
     private fun describe(e: Exception): String = when {
-        e is ApiException && e.statusCode == CommonStatusCodes.DEVELOPER_ERROR ->
-            "Google Drive ist für re.list noch nicht freigeschaltet (OAuth-Client im Google-Cloud-Projekt fehlt " +
-                "oder der SHA-1-Fingerabdruck passt nicht)."
-        e is ApiException && e.statusCode == CommonStatusCodes.CANCELED -> "Google-Anmeldung abgebrochen."
-        e is ApiException -> "Google-Anmeldung fehlgeschlagen (Code ${e.statusCode})."
         e is java.net.UnknownHostException -> "Server nicht gefunden. Adresse prüfen."
         e is javax.net.ssl.SSLException ->
             "Sichere Verbindung nicht möglich. Hat der Server ein gültiges Zertifikat (nicht selbst signiert)?"

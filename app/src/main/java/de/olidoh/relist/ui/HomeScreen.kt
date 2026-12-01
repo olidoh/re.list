@@ -75,8 +75,8 @@ fun HomeScreen(vm: AppViewModel, lists: List<RList>, sharedIds: Set<String>) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 ) {
                     Text(
-                        "Noch nicht synchronisiert – die Listen liegen nur auf diesem Gerät. Tippen, um OneDrive, Google Drive, " +
-                            "Nextcloud oder eine Synology zu verbinden.",
+                        "Noch nicht synchronisiert – die Listen liegen nur auf diesem Gerät. Tippen, um OneDrive, Nextcloud " +
+                            "oder eine Synology zu verbinden.",
                         Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )

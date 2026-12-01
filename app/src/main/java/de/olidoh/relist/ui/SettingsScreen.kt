@@ -24,7 +24,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onSignIn: () -> Unit, onGoogle: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onSignIn: () -> Unit) {
     val signedIn by vm.signedIn.collectAsStateWithLifecycle()
     val provider by vm.provider.collectAsStateWithLifecycle()
     val state by vm.syncState.collectAsStateWithLifecycle()
@@ -94,7 +94,6 @@ fun SettingsScreen(vm: AppViewModel, onSignIn: () -> Unit, onGoogle: () -> Unit)
                 if (vm.hasClientId()) {
                     Button(onClick = onSignIn, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("OneDrive (privat oder geschäftlich)") }
                 }
-                Button(onClick = onGoogle, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Google Drive") }
                 Button(onClick = { webDav = Provider.NEXTCLOUD }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Nextcloud") }
                 Button(onClick = { webDav = Provider.SYNOLOGY }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Synology NAS") }
             }
@@ -106,7 +105,7 @@ fun SettingsScreen(vm: AppViewModel, onSignIn: () -> Unit, onGoogle: () -> Unit)
                     "Messenger schicken. Die andere Person braucht re.list und ein Microsoft-Konto. Sie teilt die " +
                     "Nachricht an re.list oder fügt den Link auf der Startseite über „Geteilte Liste hinzufügen“ ein. " +
                     "Danach sehen und bearbeiten alle dieselbe Liste; gleichzeitige Änderungen werden je Eintrag " +
-                    "zusammengeführt. Mit Google Drive, Nextcloud oder Synology werden die Listen nur zwischen " +
+                    "zusammengeführt. Mit Nextcloud oder Synology werden die Listen nur zwischen " +
                     "deinen eigenen Geräten abgeglichen.",
                 style = MaterialTheme.typography.bodyMedium,
             )

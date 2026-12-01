@@ -5,7 +5,6 @@ import android.content.Context
 import de.olidoh.relist.data.ListStore
 import de.olidoh.relist.sync.AuthManager
 import de.olidoh.relist.sync.CloudAccounts
-import de.olidoh.relist.sync.GoogleAuth
 import de.olidoh.relist.sync.GraphClient
 import de.olidoh.relist.sync.SyncManager
 import de.olidoh.relist.sync.SyncMeta
@@ -47,8 +46,7 @@ class Container(context: Context) {
     val graph = GraphClient(http, auth)
     val meta = SyncMeta(context)
     val accounts = CloudAccounts(context, auth.signedIn.value)
-    val google = GoogleAuth(context)
-    val sync = SyncManager(appScope, store, auth, graph, meta, accounts, google, http)
+    val sync = SyncManager(appScope, store, auth, graph, meta, accounts, http)
     val widgets = WidgetPrefs(context)
 
     /** Widgets nach jeder Änderung neu zeichnen und regelmäßig im Hintergrund synchronisieren. */

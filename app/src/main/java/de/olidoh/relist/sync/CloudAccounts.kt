@@ -16,7 +16,6 @@ import javax.crypto.spec.GCMParameterSpec
 /** Wohin re.list synchronisiert. Es ist immer höchstens ein Ziel verbunden. */
 enum class Provider(val label: String) {
     ONEDRIVE("OneDrive"),
-    GOOGLE_DRIVE("Google Drive"),
     NEXTCLOUD("Nextcloud"),
     SYNOLOGY("Synology NAS"),
     ;
@@ -25,7 +24,6 @@ enum class Provider(val label: String) {
     val folderHint: String
         get() = when (this) {
             ONEDRIVE -> "OneDrive › Apps › re.list"
-            GOOGLE_DRIVE -> "Google Drive › Meine Ablage › re.list"
             NEXTCLOUD -> "Nextcloud › Apps › re.list"
             SYNOLOGY -> "freigegebener Ordner › Apps › re.list"
         }

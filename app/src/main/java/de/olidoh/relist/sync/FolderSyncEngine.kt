@@ -7,7 +7,7 @@ import de.olidoh.relist.data.RelistJson
 import java.io.IOException
 
 /**
- * Zwei-Wege-Abgleich mit dem App-Ordner `re.list` in Google Drive, Nextcloud oder auf einer Synology. Funktioniert
+ * Zwei-Wege-Abgleich mit dem App-Ordner `re.list` in Nextcloud oder auf einer Synology. Funktioniert
  * wie [SyncEngine] für OneDrive (Datei `<id>.json` je Liste, Zusammenführen je Eintrag über [Merge], Schutz vor
  * gleichzeitigen Änderungen), nur ohne geteilte Listen.
  */

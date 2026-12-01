@@ -12,7 +12,7 @@ class CloudConflictException : IOException("Die Datei wurde gerade geändert")
 class CloudException(val code: Int, message: String) : IOException(message)
 
 /**
- * Der App-Ordner `re.list` in einem Cloud-Speicher (Google Drive, Nextcloud, Synology). Jede Liste ist eine Datei
+ * Der App-Ordner `re.list` in einem Cloud-Speicher (Nextcloud, Synology). Jede Liste ist eine Datei
  * `<id>.json`. OneDrive läuft weiter über [GraphClient] und [SyncEngine], weil dort zusätzlich geteilt wird.
  */
 interface CloudFolder {

@@ -1,7 +1,6 @@
 package de.olidoh.relist.sync
 
 import android.content.Intent
-import com.google.android.gms.auth.api.identity.AuthorizationResult
 import de.olidoh.relist.data.ListStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +28,7 @@ sealed interface SyncState {
 /**
  * Steuert die Synchronisierung für die ganze App: kurz nach jeder Änderung, beim Öffnen der App und auf Knopfdruck.
  * Mehrere Änderungen kurz hintereinander werden zu einem Abgleich zusammengefasst. Ziel ist OneDrive (mit geteilten
- * Listen) oder einer der Speicher Google Drive, Nextcloud, Synology NAS ([Provider]).
+ * Listen) oder einer der Speicher Nextcloud, Synology NAS ([Provider]).
  */
 class SyncManager(
     private val scope: CoroutineScope,
@@ -38,7 +37,6 @@ class SyncManager(
     private val graph: GraphClient,
     val meta: SyncMeta,
     val accounts: CloudAccounts,
-    private val google: GoogleAuth,
     private val http: OkHttpClient,
 ) {
     private val engine = SyncEngine(store, graph, meta)
@@ -139,7 +137,6 @@ class SyncManager(
     private fun folderEngineFor(p: Provider): FolderSyncEngine {
         folderEngine?.takeIf { it.first == p }?.let { return it.second }
         val folder: CloudFolder = when (p) {
-            Provider.GOOGLE_DRIVE -> GoogleDriveClient(http, google)
             Provider.NEXTCLOUD, Provider.SYNOLOGY -> {
                 val acc = accounts.webDav() ?: throw NotSignedInException()
                 val base = acc.baseUrl.toHttpUrlOrNull() ?: throw NotSignedInException()
@@ -159,7 +156,6 @@ class SyncManager(
         running?.cancel()
         val before = accounts.provider.value
         if (before == Provider.ONEDRIVE && p != Provider.ONEDRIVE) auth.signOut()
-        if (before == Provider.GOOGLE_DRIVE) google.forget()
         folderEngine = null
         if (before != p) {
             meta.update { SyncMetaData(account = account) }
@@ -182,26 +178,6 @@ class SyncManager(
             requestSync(manual = true)
         }
         return result
-    }
-
-    // ---------------- Google Drive ----------------
-
-    /** Erster Schritt der Google-Anmeldung. Liefert ein Ergebnis mit Auflösung, wenn Google nachfragen muss. */
-    suspend fun startGoogle(): AuthorizationResult {
-        val result = google.authorize()
-        if (!result.hasResolution()) finishGoogle(result)
-        return result
-    }
-
-    fun googleResultFromIntent(data: Intent?): AuthorizationResult = google.resultFromIntent(data)
-
-    suspend fun finishGoogle(result: AuthorizationResult) {
-        val token = result.accessToken ?: throw IllegalStateException("Google hat keinen Zugriff erteilt.")
-        google.remember(token)
-        val name = GoogleDriveClient(http, google).accountName()
-        switchTo(Provider.GOOGLE_DRIVE, name)
-        google.remember(token)
-        requestSync(manual = true)
     }
 
     // ---------------- Nextcloud und Synology ----------------
