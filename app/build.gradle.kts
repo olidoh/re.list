@@ -82,6 +82,10 @@ dependencies {
     implementation("net.openid:appauth:0.11.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
+    // Google Drive: Anmeldung über die Google-Play-Dienste (nur Bereich drive.file)
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+
     // Widgets und Hintergrund-Synchronisierung
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")

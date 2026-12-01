@@ -38,6 +38,21 @@ ist verschlüsselt (HTTPS). Dabei verarbeitet Microsoft Ihre Daten nach der Date
 einem Arbeitskonto nach den Regeln Ihrer Organisation. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO – Sie nutzen damit
 die von Ihnen gewünschte Funktion.
 
+## Synchronisierung über Google Drive, Nextcloud oder Synology (freiwillig)
+
+Statt OneDrive können Sie in den Einstellungen einen anderen Speicher wählen. Es ist immer nur ein Ziel verbunden.
+
+- **Google Drive:** Die Anmeldung läuft über die Google-Play-Dienste auf Ihrem Gerät; Ihr Passwort bekommt die App nie
+  zu sehen. Die App erhält nur den Bereich „drive.file“: Sie sieht ausschließlich die Dateien, die sie selbst angelegt
+  hat (Ordner **re.list** in „Meine Ablage“), und gleicht diese über die Google Drive API (www.googleapis.com) ab.
+  Google verarbeitet die Daten nach der Datenschutzerklärung von Google.
+- **Nextcloud oder Synology NAS:** Die App verbindet sich per WebDAV (HTTPS) mit dem Server, dessen Adresse Sie
+  eingeben, und speichert die Listen dort im Ordner **Apps › re.list**. Benutzername und Passwort (bei Nextcloud am
+  besten ein App-Passwort) bleiben verschlüsselt auf Ihrem Gerät und gehen nur an diesen Server. Für den Server ist
+  dessen Betreiber verantwortlich, bei einer eigenen Synology also Sie selbst.
+
+Auch hier sehe ich als Entwickler nichts von Ihren Daten. Teilen mit anderen Personen gibt es nur mit OneDrive.
+
 ## Listen teilen
 
 Wenn Sie eine Liste teilen, erstellt die App in Ihrem OneDrive einen Bearbeitungslink für genau diese Datei und übergibt
@@ -51,13 +66,15 @@ Gerät.
 Im privaten Speicherbereich der App, auf den andere Apps nicht zugreifen können, liegen:
 
 - Ihre Listen und Notizzettel (eine Datei je Liste),
-- die Anmeldedaten (Token) von Microsoft und der Stand der Synchronisierung,
+- die Anmeldedaten (Token) von Microsoft bzw. Benutzername und verschlüsseltes Passwort für Nextcloud/Synology und der
+  Stand der Synchronisierung (die Google-Anmeldung verwalten die Google-Play-Dienste),
 - die Einstellungen Ihrer Widgets (welches Widget welche Liste zeigt).
 
 Diese Daten werden nicht in die Android-Sicherung übernommen. Beim Abmelden werden die Anmeldedaten gelöscht, beim
 Deinstallieren alles auf dem Gerät.
 
-Bei eingeschalteter Synchronisierung liegen Ihre Listen zusätzlich im Ordner **Apps › re.list** auf Ihrem eigenen OneDrive.
+Bei eingeschalteter Synchronisierung liegen Ihre Listen zusätzlich im Ordner **Apps › re.list** auf Ihrem eigenen OneDrive
+(bei Google Drive: **re.list** in „Meine Ablage“, bei Nextcloud/Synology: **Apps › re.list** auf Ihrem Server).
 Eine in der App gelöschte Liste bleibt dort als geleerte Löschmarkierung stehen, damit auch Ihre anderen Geräte die
 Löschung übernehmen. Vollständig entfernen Sie die Daten, indem Sie den Ordner Apps › re.list in Ihrem OneDrive löschen.
 
@@ -70,7 +87,7 @@ Inhalte für jeden sichtbar sind, der Ihren Startbildschirm sieht.
 
 | Berechtigung | Wofür |
 |---|---|
-| Internet, Netzwerkstatus | Anmeldung bei Microsoft und Abgleich mit OneDrive; erkennen, ob eine Verbindung besteht. |
+| Internet, Netzwerkstatus | Anmeldung und Abgleich mit dem gewählten Speicher (OneDrive, Google Drive, Nextcloud, Synology); erkennen, ob eine Verbindung besteht. |
 | Hintergrundarbeit (WorkManager), Start nach Neustart | Listen und Widgets im Hintergrund aktuell halten. |
 
 Die App fragt nicht nach Standort, Kontakten, Kamera, Mikrofon oder Ihren Dateien auf dem Gerät.

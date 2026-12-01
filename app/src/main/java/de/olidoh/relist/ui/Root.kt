@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.olidoh.relist.data.ListType
 
 @Composable
-fun RelistRoot(vm: AppViewModel, onSignIn: () -> Unit, onShareText: (String) -> Unit) {
+fun RelistRoot(vm: AppViewModel, onSignIn: () -> Unit, onGoogle: () -> Unit, onShareText: (String) -> Unit) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     val meta by vm.syncMeta.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -33,7 +33,7 @@ fun RelistRoot(vm: AppViewModel, onSignIn: () -> Unit, onShareText: (String) -> 
             Screen.Home -> HomeScreen(vm, lists, sharedIds = meta.links.filterValues { !it.own }.keys)
             Screen.Settings -> {
                 BackHandler { vm.goHome() }
-                SettingsScreen(vm, onSignIn)
+                SettingsScreen(vm, onSignIn, onGoogle)
             }
             is Screen.Open -> {
                 BackHandler { vm.goHome() }

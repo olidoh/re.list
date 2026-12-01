@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import de.olidoh.relist.ui.AppViewModel
@@ -18,13 +19,26 @@ class MainActivity : ComponentActivity() {
         vm.onSignInResult(result.data)
     }
 
+    private val googleAuth = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            vm.onGoogleResult(result.data)
+        } else {
+            vm.message = "Google-Anmeldung abgebrochen."
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             RelistTheme {
-                RelistRoot(vm, onSignIn = { startSignIn() }, onShareText = { shareText(it) })
+                RelistRoot(
+                    vm,
+                    onSignIn = { startSignIn() },
+                    onGoogle = { startGoogle() },
+                    onShareText = { shareText(it) },
+                )
             }
         }
     }
@@ -55,6 +69,10 @@ class MainActivity : ComponentActivity() {
             return
         }
         signIn.launch(vm.signInIntent())
+    }
+
+    private fun startGoogle() {
+        vm.connectGoogle { pending -> googleAuth.launch(IntentSenderRequest.Builder(pending.intentSender).build()) }
     }
 
     private fun shareText(text: String) {

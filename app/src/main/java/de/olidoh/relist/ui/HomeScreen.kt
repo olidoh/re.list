@@ -41,7 +41,7 @@ fun HomeScreen(vm: AppViewModel, lists: List<RList>, sharedIds: Set<String>) {
                 actions = {
                     if (signedIn) {
                         IconButton(onClick = { vm.syncNow() }, enabled = syncState != SyncState.Running) {
-                            Icon(Icons.Filled.Sync, contentDescription = "Mit OneDrive synchronisieren")
+                            Icon(Icons.Filled.Sync, contentDescription = "Synchronisieren")
                         }
                     }
                     IconButton(onClick = { vm.screen = Screen.Settings }) {
@@ -69,13 +69,14 @@ fun HomeScreen(vm: AppViewModel, lists: List<RList>, sharedIds: Set<String>) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (syncState == SyncState.Running || vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (!signedIn && vm.hasClientId()) {
+            if (!signedIn) {
                 Card(
                     Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp).clickable { vm.screen = Screen.Settings },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 ) {
                     Text(
-                        "Noch nicht mit OneDrive verbunden – die Listen liegen nur auf diesem Gerät. Tippen zum Verbinden.",
+                        "Noch nicht synchronisiert – die Listen liegen nur auf diesem Gerät. Tippen, um OneDrive, Google Drive, " +
+                            "Nextcloud oder eine Synology zu verbinden.",
                         Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )

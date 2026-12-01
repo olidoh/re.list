@@ -1,7 +1,10 @@
 package de.olidoh.relist.ui
 
 import android.app.Application
+import android.app.PendingIntent
 import android.content.Intent
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +13,8 @@ import androidx.lifecycle.viewModelScope
 import de.olidoh.relist.container
 import de.olidoh.relist.data.ListType
 import de.olidoh.relist.data.RList
+import de.olidoh.relist.sync.CloudException
+import de.olidoh.relist.sync.Provider
 import de.olidoh.relist.sync.ShareLinks
 import de.olidoh.relist.sync.SyncMetaData
 import de.olidoh.relist.sync.SyncState
@@ -37,13 +42,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val signedIn: StateFlow<Boolean> = sync.signedIn
     val syncState: StateFlow<SyncState> = sync.state
     val syncMeta: StateFlow<SyncMetaData> = sync.meta.data
+    val provider: StateFlow<Provider?> = sync.provider
 
     var screen by mutableStateOf<Screen>(Screen.Home)
 
     /** Kurze Meldung unten am Bildschirm. */
     var message by mutableStateOf<String?>(null)
 
-    /** Eine Aktion mit OneDrive läuft (Teilen, geteilte Liste hinzufügen). */
+    /** Eine Aktion mit der Cloud läuft (Verbinden, Teilen, geteilte Liste hinzufügen). */
     var busy by mutableStateOf(false)
         private set
 
@@ -91,8 +97,33 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOut() {
+        val label = provider.value?.label ?: "Cloud"
         sync.signOut()
-        message = "Von OneDrive abgemeldet. Die Listen bleiben auf diesem Gerät."
+        message = "Von $label getrennt. Die Listen bleiben auf diesem Gerät."
+    }
+
+    // ---------------- Google Drive, Nextcloud, Synology ----------------
+
+    /** Startet die Google-Anmeldung; muss Google nachfragen, zeigt [resolve] den Dialog von Google an. */
+    fun connectGoogle(resolve: (PendingIntent) -> Unit) = runBusy {
+        val result = sync.startGoogle()
+        val pending = result.pendingIntent
+        if (result.hasResolution() && pending != null) {
+            resolve(pending)
+        } else {
+            message = "Mit Google Drive verbunden."
+        }
+    }
+
+    fun onGoogleResult(data: Intent?) = runBusy {
+        sync.finishGoogle(sync.googleResultFromIntent(data))
+        message = "Mit Google Drive verbunden."
+    }
+
+    fun connectWebDav(target: Provider, server: String, user: String, password: String, onDone: () -> Unit) = runBusy {
+        sync.connectWebDav(target, server, user, password)
+        onDone()
+        message = "Mit ${target.label} verbunden."
     }
 
     fun syncNow() = sync.requestSync(manual = true)
@@ -136,6 +167,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         message = "Du folgst der Liste nicht mehr. Bei den anderen bleibt sie erhalten."
     }
 
+    /** Verständliche Meldung für typische Verbindungsfehler. */
+    private fun describe(e: Exception): String = when {
+        e is ApiException && e.statusCode == CommonStatusCodes.DEVELOPER_ERROR ->
+            "Google Drive ist für re.list noch nicht freigeschaltet (OAuth-Client im Google-Cloud-Projekt fehlt " +
+                "oder der SHA-1-Fingerabdruck passt nicht)."
+        e is ApiException && e.statusCode == CommonStatusCodes.CANCELED -> "Google-Anmeldung abgebrochen."
+        e is ApiException -> "Google-Anmeldung fehlgeschlagen (Code ${e.statusCode})."
+        e is java.net.UnknownHostException -> "Server nicht gefunden. Adresse prüfen."
+        e is javax.net.ssl.SSLException ->
+            "Sichere Verbindung nicht möglich. Hat der Server ein gültiges Zertifikat (nicht selbst signiert)?"
+        e is java.net.ConnectException || e is java.net.SocketTimeoutException ->
+            "Server nicht erreichbar. Adresse, Port und Internetverbindung prüfen."
+        e is CloudException -> e.message ?: "Fehler ${e.code}"
+        else -> e.message ?: e.javaClass.simpleName
+    }
+
     private fun runBusy(block: suspend () -> Unit) {
         if (busy) return
         viewModelScope.launch {
@@ -143,7 +190,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 block()
             } catch (e: Exception) {
-                message = e.message ?: e.javaClass.simpleName
+                message = describe(e)
             } finally {
                 busy = false
             }
