@@ -24,7 +24,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             RelistTheme {
-                RelistRoot(vm, onSignIn = { startSignIn() }, onShareText = { shareText(it) })
+                RelistRoot(
+                    vm,
+                    onSignIn = { startSignIn() },
+                    onShareText = { shareText(it) },
+                )
             }
         }
     }

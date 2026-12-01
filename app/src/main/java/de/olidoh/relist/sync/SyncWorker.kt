@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        if (!c.auth.signedIn.value) return Result.success()
+        if (!c.sync.connectedNow()) return Result.success()
         val ok = c.sync.syncNow()
         refreshWidgets(applicationContext)
         return if (ok || runAttemptCount >= 2) Result.success() else Result.retry()

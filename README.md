@@ -15,6 +15,12 @@ Android-App für mehrere frei benennbare Listen: Einkaufslisten mit Rubriken und
   `OneDrive › Apps › re.list` (eine Datei `<id>.json` je Liste), wie bei modplayer und PicTresor. Listen aus dem
   früheren Ordner `OneDrive › re.list` verschiebt die App beim ersten Abgleich dorthin. Abgeglichen wird beim Öffnen der App, wenige Sekunden nach
   jeder Änderung und auf Knopfdruck.
+- **Weitere Sync-Ziele** statt OneDrive (Einstellungen › Synchronisieren, immer ein Ziel zur Zeit):
+  - **Nextcloud**: Serveradresse, Benutzername und App-Passwort; Ordner `Apps › re.list` (WebDAV).
+  - **Synology NAS**: Paket „WebDAV Server“ mit HTTPS (Port 5006), Adresse samt freigegebenem Ordner,
+    z. B. `nas.example.de:5006/home`; Ordner `Apps › re.list`. Das Zertifikat muss gültig sein (z. B. Let’s Encrypt).
+  Das Passwort für Nextcloud/Synology liegt mit einem Schlüssel aus dem Android-Keystore verschlüsselt auf dem Gerät.
+  Teilen mit anderen Personen gibt es nur mit OneDrive.
 - **Listen teilen**: Menü „Teilen“ erstellt einen OneDrive-Bearbeitungslink und öffnet das Android-Teilen-Menü
   (z. B. Messenger). Die andere Person teilt die Nachricht an re.list oder fügt den Link auf der Startseite über
   „Geteilte Liste hinzufügen“ ein. Geteilte Listen haben ein Personen-Symbol; „Nicht mehr folgen“ entfernt sie nur
@@ -67,7 +73,7 @@ Verteilung über Managed Google Play / Intune: siehe [docs/Veroeffentlichung.md]
 
 ## Technik
 
-Kotlin, Jetpack Compose (Material 3), kotlinx.serialization, AppAuth (OAuth 2.0 mit PKCE), OkHttp, Microsoft Graph, Jetpack Glance (Widgets), WorkManager. Paketname `de.olidoh.relist`.
+Kotlin, Jetpack Compose (Material 3), kotlinx.serialization, AppAuth (OAuth 2.0 mit PKCE), OkHttp, Microsoft Graph, WebDAV, Jetpack Glance (Widgets), WorkManager. Paketname `de.olidoh.relist`.
 Lokal bauen: `./gradlew assembleDebug` (Android SDK nötig), Tests: `./gradlew testDebugUnitTest`.
 
 Lizenz: Apache 2.0
