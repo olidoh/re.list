@@ -3,6 +3,8 @@ package de.olidoh.relist.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -68,20 +71,34 @@ fun NoteScreen(vm: AppViewModel, list: RList, shared: Boolean, onShareText: (Str
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
+            val selectedColor = list.color.mod(PostItColors.size)
+            val colorScroll = rememberScrollState()
+            // Beim Öffnen zur gewählten Farbe scrollen, falls sie außerhalb des sichtbaren Bereichs liegt
+            val density = LocalDensity.current
+            LaunchedEffect(list.id) {
+                val pos = PostItPickerOrder.indexOf(selectedColor).coerceAtLeast(0)
+                val step = with(density) { 40.dp.toPx() }
+                colorScroll.scrollTo((pos * step - step * 2).toInt().coerceAtLeast(0))
+            }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(colorScroll)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PostItColors.forEachIndexed { index, color ->
-                    val selected = index == list.color.mod(PostItColors.size)
+                PostItPickerOrder.forEach { index ->
+                    val selected = index == selectedColor
                     Box(
                         Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(color)
+                            .background(PostItColors[index])
                             .border(if (selected) 3.dp else 1.dp, if (selected) PostItText else PostItText.copy(alpha = 0.3f), CircleShape)
                             .clickable { vm.change(list.id) { it.setColor(index) } }
-                            .semantics { contentDescription = "Farbe ${index + 1}" },
+                            .semantics {
+                                contentDescription = "Farbe ${PostItColorNames[index]}" + if (selected) ", ausgewählt" else ""
+                            },
                     )
                 }
             }

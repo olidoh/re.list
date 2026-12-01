@@ -101,15 +101,40 @@ fun RelistTopBar(
     )
 }
 
-/** Farben der Notizzettel. Die Schrift darauf ist immer dunkel, auch im dunklen Design. */
+/**
+ * Farben der Notizzettel. Gespeichert (und über OneDrive geteilt) wird nur die Position in dieser Liste,
+ * deshalb neue Farben immer nur hinten anhängen und nie umsortieren. Alle Farben sind hell genug,
+ * dass die dunkle Schrift [PostItText] auch im dunklen Design gut lesbar bleibt.
+ */
 val PostItColors = listOf(
-    Color(0xFFFFF59D), // Gelb
-    Color(0xFFC5E1A5), // Grün
-    Color(0xFF90CAF9), // Blau
-    Color(0xFFF8BBD0), // Rosa
-    Color(0xFFFFCC80), // Orange
-    Color(0xFFE1BEE7), // Lila
+    Color(0xFFFFF59D), // 0 Gelb
+    Color(0xFFC5E1A5), // 1 Grün
+    Color(0xFF90CAF9), // 2 Blau
+    Color(0xFFF8BBD0), // 3 Rosa
+    Color(0xFFFFCC80), // 4 Orange
+    Color(0xFFE1BEE7), // 5 Lila
+    Color(0xFFFFE082), // 6 Gold
+    Color(0xFFE6EE9C), // 7 Limette
+    Color(0xFFB2DFDB), // 8 Mint
+    Color(0xFF80DEEA), // 9 Türkis
+    Color(0xFFB3E5FC), // 10 Himmelblau
+    Color(0xFFC5CAE9), // 11 Lavendel
+    Color(0xFFFFCCBC), // 12 Pfirsich
+    Color(0xFFFFAB91), // 13 Koralle
+    Color(0xFFEF9A9A), // 14 Hellrot
+    Color(0xFFD7CCC8), // 15 Sand
+    Color(0xFFE0E0E0), // 16 Grau
+    Color(0xFFFAFAFA), // 17 Weiß
 )
+
+/** Namen der Farben, für Bedienungshilfen (TalkBack). Gleiche Reihenfolge wie [PostItColors]. */
+val PostItColorNames = listOf(
+    "Gelb", "Grün", "Blau", "Rosa", "Orange", "Lila", "Gold", "Limette", "Mint",
+    "Türkis", "Himmelblau", "Lavendel", "Pfirsich", "Koralle", "Hellrot", "Sand", "Grau", "Weiß",
+)
+
+/** Reihenfolge in der Farbauswahl: nach Farbton sortiert, unabhängig von der gespeicherten Position. */
+val PostItPickerOrder = listOf(17, 16, 15, 0, 6, 4, 12, 13, 14, 3, 5, 11, 2, 10, 9, 8, 1, 7)
 
 val PostItText = Color(0xFF2B2416)
 
