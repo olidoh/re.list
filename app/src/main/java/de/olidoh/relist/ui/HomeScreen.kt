@@ -187,7 +187,7 @@ private fun ShoppingCard(list: RList, shared: Boolean, onClick: () -> Unit) {
 private fun NoteCard(list: RList, shared: Boolean, onClick: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = postItColor(list.color), contentColor = PostItText),
+        colors = CardDefaults.cardColors(containerColor = postItColor(list.color), contentColor = postItInk(postItColor(list.color))),
         shape = MaterialTheme.shapes.small,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {

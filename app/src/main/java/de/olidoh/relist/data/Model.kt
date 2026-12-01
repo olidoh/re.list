@@ -51,7 +51,7 @@ data class RList(
     val sections: List<Section> = if (type == ListType.SHOPPING) listOf(Section()) else emptyList(),
     /** Text des Notizzettels. */
     val note: String = "",
-    /** Farbe des Notizzettels, Index in die Post-it-Farben. */
+    /** Farbe des Notizzettels: Index in die Post-it-Farben oder eigene Farbe als 0xFFRRGGBB (siehe postItColor). */
     val color: Int = 0,
     /** Reihenfolge auf der Startseite. */
     val position: Long = now(),
