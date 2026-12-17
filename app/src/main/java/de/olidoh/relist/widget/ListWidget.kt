@@ -47,6 +47,7 @@ import de.olidoh.relist.ui.postItColor
 /**
  * Widget für eine Liste. Einkaufslisten zeigen die offenen Einträge je Rubrik zum direkten Abhaken,
  * Notizzettel ihren Text. Tippen auf den Titel öffnet genau diese Liste in der App.
+ * Ist der Inhalt länger als das Widget, lässt er sich vertikal scrollen.
  */
 class ListWidget : GlanceAppWidget() {
 
@@ -128,7 +129,9 @@ class ListWidget : GlanceAppWidget() {
                 return@Column
             }
             val showHeaders = list.sections.size > 1 || list.sections.any { it.name.isNotBlank() }
-            LazyColumn(GlanceModifier.fillMaxSize().padding(horizontal = 4.dp)) {
+            // defaultWeight statt fillMaxSize: Die Liste bekommt genau den Platz unter der Kopfzeile. Sonst ragt
+            // sie unten über das Widget hinaus und die letzten Einträge sind auch beim Scrollen nicht erreichbar.
+            LazyColumn(GlanceModifier.defaultWeight().fillMaxWidth().padding(horizontal = 4.dp)) {
                 list.sections.forEach { section ->
                     val entries = section.open
                     if (entries.isEmpty()) return@forEach
@@ -162,17 +165,31 @@ class ListWidget : GlanceAppWidget() {
     @Composable
     private fun NoteWidget(context: Context, list: RList) {
         val paper = postItColor(list.color)
+        val open = actionStartActivity(openListIntent(context, list.id))
+        // Der Text steht zeilenweise in einer LazyColumn, damit lange Notizen mit dem Finger
+        // gescrollt werden können. Kurz tippen öffnet weiterhin die Notiz in der App.
+        val lines = list.note.ifBlank { "Leer" }.trimEnd().split('\n')
         Column(
             GlanceModifier.fillMaxSize().background(ColorProvider(day = paper, night = paper)).cornerRadius(16.dp)
-                .padding(12.dp).clickable(actionStartActivity(openListIntent(context, list.id))),
+                .padding(12.dp).clickable(open),
         ) {
             val ink = postItInk(paper).let { ColorProvider(day = it, night = it) }
-            Text(list.name, style = TextStyle(color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp), maxLines = 1)
             Text(
-                list.note.ifBlank { "Leer" },
-                modifier = GlanceModifier.padding(top = 4.dp),
-                style = TextStyle(color = ink, fontSize = 14.sp),
+                list.name,
+                modifier = GlanceModifier.fillMaxWidth().padding(bottom = 4.dp).clickable(open),
+                style = TextStyle(color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                maxLines = 1,
             )
+            LazyColumn(GlanceModifier.defaultWeight().fillMaxWidth()) {
+                items(lines) { line ->
+                    Text(
+                        // Leere Zeilen als Leerzeichen, damit Absätze ihre Höhe behalten
+                        line.ifEmpty { " " },
+                        modifier = GlanceModifier.fillMaxWidth().clickable(open),
+                        style = TextStyle(color = ink, fontSize = 14.sp),
+                    )
+                }
+            }
         }
     }
 
